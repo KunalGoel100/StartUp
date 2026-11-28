@@ -74,6 +74,16 @@ export default function ProfilePage() {
     setDressCount((current) => Math.max(0, current - 1));
     alert("Dress deleted successfully");
   }
+  async function logout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    window.location.href = "/";
+  }
 
   if (loading) {
     return (
@@ -119,15 +129,29 @@ export default function ProfilePage() {
                     </div>
                   </div>
                 </div>
-                <Link
-                  href="/profile/edit"
-                  className="rounded-full border-black/10 bg-black px-5 py-2.5 text-sm font-medium text-white
-                    transition-all duration-300 ease-out
-                    hover:-translate-y-0.5 hover:scale-[1.02]
-                    hover:bg-black hover:shadow-lg hover:shadow-black/20
-                    active:scale-[0.98]">
-                  Edit Profile
-                </Link>
+                <div className="flex gap-3">
+                  <Link
+                    href="/profile/edit"
+                    className="inline-flex items-center justify-center rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white
+                      transition-all duration-300 ease-out
+                      hover:-translate-y-0.5 hover:scale-[1.02]
+                      hover:shadow-lg hover:shadow-black/20
+                      active:scale-[0.98]"
+                  >
+                    Edit Profile
+                  </Link>
+
+                  <button
+                    onClick={logout}
+                    className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600
+                      transition-all duration-300 ease-out
+                      hover:-translate-y-0.5 hover:scale-[1.02]
+                      hover:bg-red-100 hover:shadow-lg hover:shadow-red-100
+                      active:scale-[0.98]"
+                  >
+                    Logout
+                  </button>
+                </div>
               </div>
 
               <div className="mt-10 max-w-3xl">
