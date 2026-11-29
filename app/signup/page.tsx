@@ -22,7 +22,7 @@ export default function SignupPage() {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
       });
@@ -32,7 +32,27 @@ export default function SignupPage() {
         return;
       }
 
+      if (data.user) {
+        const { error: profileError } = await supabase
+          .from("profiles")
+          .insert({
+            id: data.user.id,
+            name,
+            email,
+            city: "",
+            phone: "",
+            bio: "",
+            profile_image: "",
+          });
+
+        if (profileError) {
+          setErrorMessage(profileError.message);
+          return;
+        }
+      }
+
       router.push("/dashboard");
+
     } catch (error) {
       setErrorMessage(
         error instanceof Error

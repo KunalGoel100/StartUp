@@ -18,7 +18,7 @@ export default function SiteHeader() {
   }, []);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-black/10 bg-[#f8f7f3]/25 backdrop-blur-xl">
+    <nav className="sticky top-0 z-50 border-b border-black/10 bg-[#f8f7f3]/50 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
         <Link href="/" className="text-xl font-semibold tracking-[-0.04em]">Atelier Folk</Link>
 

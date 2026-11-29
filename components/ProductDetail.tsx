@@ -17,6 +17,9 @@ import {
   RotateCcw,
 } from "lucide-react";
 
+const viewerButtonMotion =
+  "transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98]";
+
 export default function ProductDetail({ product }: { product: any }) {
   const [image, setImage] = useState(0);
   const [size, setSize] = useState("");
@@ -45,10 +48,18 @@ export default function ProductDetail({ product }: { product: any }) {
   const clampPan = (x: number, y: number, scale: number) => {
     const viewport = viewportRef.current;
     const img = imageRef.current;
-    if (!viewport || !img) return { x, y };
+    if (!viewport || !img || !img.naturalWidth || !img.naturalHeight) {
+      return { x, y };
+    }
 
-    const maxX = Math.max(0, (img.offsetWidth * scale - viewport.clientWidth) / 2);
-    const maxY = Math.max(0, (img.offsetHeight * scale - viewport.clientHeight) / 2);
+    const fitScale = Math.min(
+      viewport.clientWidth / img.naturalWidth,
+      viewport.clientHeight / img.naturalHeight
+    );
+    const imageWidth = img.naturalWidth * fitScale;
+    const imageHeight = img.naturalHeight * fitScale;
+    const maxX = Math.max(0, (imageWidth * scale - viewport.clientWidth) / 2);
+    const maxY = Math.max(0, (imageHeight * scale - viewport.clientHeight) / 2);
 
     return {
       x: Math.max(-maxX, Math.min(maxX, x)),
@@ -87,7 +98,6 @@ export default function ProductDetail({ product }: { product: any }) {
 
   const prev = () =>
     changeImage(image === 0 ? product.gallery.length - 1 : image - 1);
-
   const next = () =>
     changeImage(image === product.gallery.length - 1 ? 0 : image + 1);
 
@@ -116,10 +126,18 @@ export default function ProductDetail({ product }: { product: any }) {
       const viewport = viewportRef.current;
       const rect = viewport?.getBoundingClientRect();
       if ((e.key === "+" || e.key === "=") && rect) {
-        zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, zoom + 0.5);
+        zoomAtPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+          zoom + 0.5
+        );
       }
       if (e.key === "-" && rect) {
-        zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, zoom - 0.5);
+        zoomAtPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+          zoom - 0.5
+        );
       }
       if (e.key === "0") resetZoom();
     };
@@ -134,12 +152,8 @@ export default function ProductDetail({ product }: { product: any }) {
 
   return (
     <div className="mx-auto max-w-7xl px-5 pb-20 pt-8 lg:px-8">
-      <Link
-        href="/"
-        className="mb-8 flex items-center gap-2 text-sm font-medium text-[#636b60]"
-      >
-        <ArrowLeft size={17} />
-        Back to collections
+      <Link href="/" className="mb-8 flex items-center gap-2 text-sm font-medium text-[#636b60]">
+        <ArrowLeft size={17} /> Back to collections
       </Link>
 
       <div className="grid gap-10 lg:grid-cols-[1.08fr_.92fr]">
@@ -200,11 +214,7 @@ export default function ProductDetail({ product }: { product: any }) {
                       : "border-transparent opacity-70"
                   }`}
                 >
-                  <img
-                    src={img.image_url}
-                    alt={`${product.title}-${i}`}
-                    className="h-28 w-full object-cover sm:h-36"
-                  />
+                  <img src={img.image_url} alt={`${product.title}-${i}`} className="h-28 w-full object-cover sm:h-36" />
                 </button>
               ))}
             </div>
@@ -218,45 +228,24 @@ export default function ProductDetail({ product }: { product: any }) {
 
           <div className="mt-3 flex justify-between gap-6">
             <div>
-              <h1 className="text-4xl font-medium sm:text-5xl">
-                {product.title}
-              </h1>
-
-              <p className="mt-2 text-[#757c72]">
-                {product.subtitle}
-              </p>
+              <h1 className="text-4xl font-medium sm:text-5xl">{product.title}</h1>
+              <p className="mt-2 text-[#757c72]">{product.subtitle}</p>
             </div>
 
             <button
               onClick={() => setSaved(!saved)}
               className="h-fit rounded-full border bg-white p-3"
             >
-              <Heart
-                className={
-                  saved
-                    ? "fill-[#7d8878] text-[#7d8878]"
-                    : ""
-                }
-              />
+              <Heart className={saved ? "fill-[#7d8878] text-[#7d8878]" : ""} />
             </button>
           </div>
 
-          <p className="mt-7 text-2xl font-semibold">
-            {product.price}
-          </p>
-
-          <p className="mt-2 text-sm text-[#71786e]">
-            {product.leadTime}
-          </p>
-
-          <p className="mt-7 leading-7 text-[#5f675d]">
-            {product.description}
-          </p>
+          <p className="mt-7 text-2xl font-semibold">{product.price}</p>
+          <p className="mt-2 text-sm text-[#71786e]">{product.leadTime}</p>
+          <p className="mt-7 leading-7 text-[#5f675d]">{product.description}</p>
 
           <div className="mt-8">
-            <p className="text-sm font-semibold">
-              Choose size
-            </p>
+            <p className="text-sm font-semibold">Choose size</p>
 
             <div className="mt-3 flex flex-wrap gap-2">
               {product.sizes?.map((s: string) => (
@@ -287,11 +276,7 @@ export default function ProductDetail({ product }: { product: any }) {
             <ArrowRight size={16} />
           </button>
 
-          {!size && (
-            <p className="mt-2 text-center text-xs">
-              Select a size first.
-            </p>
-          )}
+          {!size && <p className="mt-2 text-center text-xs">Select a size first.</p>}
 
           {sent && (
             <p className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#e8eee5] p-3 text-sm">
@@ -301,44 +286,29 @@ export default function ProductDetail({ product }: { product: any }) {
           )}
 
           <div className="mt-8 divide-y rounded-2xl bg-white px-5">
-            <p className="flex justify-between py-4 text-sm">
-              <span>Material</span>
-              <b>{product.material}</b>
-            </p>
-
-            <p className="flex justify-between py-4 text-sm">
-              <span>Fit</span>
-              <b>{product.fit}</b>
-            </p>
-
-            <p className="flex justify-between py-4 text-sm">
-              <span>Care</span>
-              <b>{product.care}</b>
-            </p>
+            {[
+              ["Material", product.material],
+              ["Fit", product.fit],
+              ["Care", product.care],
+            ].map(([label, value]) => (
+              <p key={label} className="flex justify-between py-4 text-sm">
+                <span>{label}</span>
+                <b>{value}</b>
+              </p>
+            ))}
           </div>
 
-          <div className="mt-8 rounded-2xl bg-[#e5e8e0] p-6">
-            <b className="text-xs uppercase">
-              The story
-            </b>
-
-            <p className="mt-3 leading-7">
-              {product.story}
-            </p>
+          <div className="mt-8 rounded-2xl bg-white p-6">
+            <b className="text-xs uppercase">The story</b>
+            <p className="mt-3 leading-7">{product.story}</p>
           </div>
 
           <div className="mt-6 flex items-center justify-between rounded-2xl bg-white p-5">
             <div>
               <small>Made by</small>
 
-              <p className="font-semibold">
-                {product.maker}
-              </p>
-
-              <p className="flex items-center gap-1 text-sm">
-                <MapPin size={14} />
-                {product.city}
-              </p>
+              <p className="font-semibold">{product.maker}</p>
+              <p className="flex items-center gap-1 text-sm"><MapPin size={14} />{product.city}</p>
             </div>
 
             <button className="rounded-full border p-3">
@@ -350,7 +320,7 @@ export default function ProductDetail({ product }: { product: any }) {
 
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-[999] flex items-center justify-center bg-black/95"
+          className="fixed inset-0 z-[999] flex items-center justify-center bg-white/90 backdrop-blur-xl"
           onClick={() => {
             setLightboxOpen(false);
             resetZoom();
@@ -363,7 +333,7 @@ export default function ProductDetail({ product }: { product: any }) {
               resetZoom();
             }}
             aria-label="Close image viewer"
-            className="absolute right-6 top-6 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"
+            className={`absolute right-4 top-4 z-30 rounded-full border border-black/10 bg-white/50 p-3 text-black shadow-lg shadow-black/5 backdrop-blur-xl hover:bg-white sm:right-6 sm:top-6 ${viewerButtonMotion}`}
           >
             <X size={22} />
           </button>
@@ -375,9 +345,10 @@ export default function ProductDetail({ product }: { product: any }) {
                   e.stopPropagation();
                   prev();
                 }}
-                className="absolute left-6 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-4 text-white hover:bg-white/20"
+                aria-label="Previous image"
+                className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-black/10 bg-white/50 p-3 text-black shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-300 ease-out hover:scale-[1.04] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:left-6 sm:p-4"
               >
-                <ChevronLeft />
+                <ChevronLeft size={22} />
               </button>
 
               <button
@@ -385,9 +356,10 @@ export default function ProductDetail({ product }: { product: any }) {
                   e.stopPropagation();
                   next();
                 }}
-                className="absolute right-6 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-4 text-white hover:bg-white/20"
+                aria-label="Next image"
+                className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-black/10 bg-white/50 p-3 text-black shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-300 ease-out hover:scale-[1.04] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:right-6 sm:p-4"
               >
-                <ChevronRight />
+                <ChevronRight size={22} />
               </button>
             </>
           )}
@@ -397,11 +369,11 @@ export default function ProductDetail({ product }: { product: any }) {
             aria-modal="true"
             aria-label={`${product.title} image viewer`}
             onClick={(e) => e.stopPropagation()}
-            className="flex flex-col items-center"
+            className="absolute inset-0"
           >
             <div
               ref={viewportRef}
-              className="relative flex h-[min(68vh,820px)] w-[min(90vw,1200px)] touch-none items-center justify-center overflow-hidden"
+              className="absolute inset-0 flex touch-none items-center justify-center overflow-hidden px-3 pb-28 pt-20 sm:px-16 sm:pb-32 sm:pt-24"
               onClick={(e) => {
                 if (didDrag.current) {
                   didDrag.current = false;
@@ -464,15 +436,30 @@ export default function ProductDetail({ product }: { product: any }) {
                 setDragging(false);
               }}
             >
-              <div className="absolute left-4 top-4 z-10 flex overflow-hidden rounded-full bg-black/50 text-white backdrop-blur">
+              <div className="absolute left-4 top-4 z-20 flex items-center gap-3 rounded-2xl border border-black/10 bg-white/50 py-2 pl-4 pr-2 text-black shadow-lg shadow-black/5 backdrop-blur-xl sm:left-6 sm:top-6">
+                <div className="min-w-0">
+                  <p className="max-w-[35vw] truncate text-sm font-medium">
+                    {product.title}
+                  </p>
+                  <p className="text-xs text-black">
+                    {image + 1} / {product.gallery?.length || 1}
+                  </p>
+                </div>
+                <span className="h-8 w-px bg-black/10" aria-hidden="true" />
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     const rect = viewportRef.current?.getBoundingClientRect();
-                    if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, zoom + 0.5);
+                    if (rect) {
+                      zoomAtPoint(
+                        rect.left + rect.width / 2,
+                        rect.top + rect.height / 2,
+                        zoom + 0.5
+                      );
+                    }
                   }}
                   aria-label="Zoom in"
-                  className="p-3 hover:bg-white/15"
+                  className={`rounded-full p-2 text-black hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
                 >
                   <ZoomIn size={18} />
                 </button>
@@ -480,10 +467,16 @@ export default function ProductDetail({ product }: { product: any }) {
                   onClick={(e) => {
                     e.stopPropagation();
                     const rect = viewportRef.current?.getBoundingClientRect();
-                    if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, zoom - 0.5);
+                    if (rect) {
+                      zoomAtPoint(
+                        rect.left + rect.width / 2,
+                        rect.top + rect.height / 2,
+                        zoom - 0.5
+                      );
+                    }
                   }}
                   aria-label="Zoom out"
-                  className="p-3 hover:bg-white/15"
+                  className={`rounded-full p-2 text-black hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
                 >
                   <ZoomOut size={18} />
                 </button>
@@ -493,7 +486,7 @@ export default function ProductDetail({ product }: { product: any }) {
                     resetZoom();
                   }}
                   aria-label="Reset zoom"
-                  className="p-3 hover:bg-white/15"
+                  className={`rounded-full p-2 text-black hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
                 >
                   <RotateCcw size={17} />
                 </button>
@@ -507,7 +500,7 @@ export default function ProductDetail({ product }: { product: any }) {
                 style={{
                   transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
                 }}
-                className={`max-h-full max-w-full select-none object-contain ${
+                className={`h-full w-full select-none object-contain ${
                   dragging
                     ? "cursor-grabbing transition-none"
                     : zoom > 1
@@ -517,36 +510,37 @@ export default function ProductDetail({ product }: { product: any }) {
               />
             </div>
 
-            {product.gallery?.length > 1 && (
-              <div className="flex max-w-[90vw] gap-3 overflow-x-auto py-1">
-              {product.gallery?.map(
-                (img: any, i: number) => (
-                  <button
-                    key={i}
-                    onClick={() => {
-                      changeImage(i);
-                    }}
-                    aria-label={`View image ${i + 1}`}
-                    className={`overflow-hidden rounded-xl border-2 ${
-                      image === i
-                        ? "border-white"
-                        : "border-transparent"
-                    }`}
-                  >
-                    <img
-                      src={img.image_url}
-                      alt=""
-                      className="h-20 w-20 object-cover"
-                    />
-                  </button>
-                )
+            <div className="absolute bottom-4 left-1/2 z-20 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2 sm:bottom-6">
+              {product.gallery?.length > 1 && (
+                <div className="flex max-w-full gap-2 overflow-x-auto rounded-2xl border border-black/10 bg-white/50 p-2 shadow-lg shadow-black/5 backdrop-blur-xl">
+                  {product.gallery.map((img: any, i: number) => (
+                    <button
+                      key={i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        changeImage(i);
+                      }}
+                      aria-label={`View image ${i + 1}`}
+                      aria-current={image === i ? "true" : undefined}
+                      className={`shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] ${
+                        image === i
+                          ? "border-[#4f5c4d]"
+                          : "border-transparent opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      <img
+                        src={img.image_url}
+                        alt=""
+                        className="h-12 w-12 object-cover sm:h-14 sm:w-14"
+                      />
+                    </button>
+                  ))}
+                </div>
               )}
-              </div>
-            )}
-
-            <p className="mt-3 text-xs text-white/70 sm:text-sm">
-              Click image to zoom · Drag to explore · Scroll or +/- to adjust · Esc to close
-            </p>
+              <p className="rounded-full border border-black/10 bg-white/50 px-4 py-2 text-center text-[11px] text-black shadow-lg shadow-black/5 backdrop-blur-xl sm:text-xs">
+                Click to zoom · Drag to explore · Scroll or +/- to adjust · Esc to close
+              </p>
+            </div>
           </div>
         </div>
       )}
