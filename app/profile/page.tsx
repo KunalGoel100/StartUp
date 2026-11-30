@@ -27,6 +27,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [dressCount, setDressCount] = useState(0);
   const [dresses, setDresses] = useState<Dress[]>([]);
+  const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,18 +36,23 @@ export default function ProfilePage() {
 
   async function loadProfile() {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
+    const profileId =
+      new URLSearchParams(window.location.search).get("id") || user?.id;
+
+    if (!profileId) {
       setLoading(false);
       return;
     }
 
+    setIsOwner(user?.id === profileId);
+
     const [profileResult, countResult, dressResult] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", user.id).single(),
-      supabase.from("dresses").select("*", { count: "exact", head: true }).eq("seller_id", user.id),
+      supabase.from("profiles").select("*").eq("id", profileId).single(),
+      supabase.from("dresses").select("*", { count: "exact", head: true }).eq("seller_id", profileId),
       supabase
         .from("dresses")
         .select("*, dress_images(image_url)")
-        .eq("seller_id", user.id)
+        .eq("seller_id", profileId)
         .order("created_at", { ascending: false }),
     ]);
 
@@ -116,9 +122,11 @@ export default function ProfilePage() {
                     <p className="mt-2 text-[#6c736a]">
                       📍 {profile?.city || "Location not specified"}
                     </p>
-                    <p className="mt-1 break-all text-[#8b9088]">
-                      {profile?.email || "Email not specified"}
-                    </p>
+                    {isOwner && (
+                      <p className="mt-1 break-all text-[#8b9088]">
+                        {profile?.email || "Email not specified"}
+                      </p>
+                    )}
                     <div className="mt-4 flex flex-wrap gap-2">
                       <span className="rounded-full bg-[#f4f1eb] px-4 py-2 text-sm text-[#5e655b]">
                         {dressCount} Dresses
@@ -129,33 +137,37 @@ export default function ProfilePage() {
                     </div>
                   </div>
                 </div>
-                <div className="flex gap-3">
-                  <Link
-                    href="/profile/edit"
-                    className="inline-flex items-center justify-center rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white
-                      transition-all duration-300 ease-out
-                      hover:-translate-y-0.5 hover:scale-[1.02]
-                      hover:shadow-lg hover:shadow-black/20
-                      active:scale-[0.98]"
-                  >
-                    Edit Profile
-                  </Link>
+                {isOwner && (
+                  <div className="flex gap-3">
+                    <Link
+                      href="/profile/edit"
+                      className="inline-flex items-center justify-center rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white
+                        transition-all duration-300 ease-out
+                        hover:-translate-y-0.5 hover:scale-[1.02]
+                        hover:shadow-lg hover:shadow-black/20
+                        active:scale-[0.98]"
+                    >
+                      Edit Profile
+                    </Link>
 
-                  <button
-                    onClick={logout}
-                    className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600
-                      transition-all duration-300 ease-out
-                      hover:-translate-y-0.5 hover:scale-[1.02]
-                      hover:bg-red-100 hover:shadow-lg hover:shadow-red-100
-                      active:scale-[0.98]"
-                  >
-                    Logout
-                  </button>
-                </div>
+                    <button
+                      onClick={logout}
+                      className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600
+                        transition-all duration-300 ease-out
+                        hover:-translate-y-0.5 hover:scale-[1.02]
+                        hover:bg-red-100 hover:shadow-lg hover:shadow-red-100
+                        active:scale-[0.98]"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="mt-10 max-w-3xl">
-                <h2 className="text-3xl font-medium text-[#2f312d]">My Story</h2>
+                <h2 className="text-3xl font-medium text-[#2f312d]">
+                  {isOwner ? "My Story" : "About"}
+                </h2>
                 <p className="mt-4 leading-8 text-[#5c645a]">
                   {profile?.bio ||
                     "Tell buyers about yourself, your inspiration, and the story behind your creations."}
@@ -173,7 +185,9 @@ export default function ProfilePage() {
               <div className="h-px flex-1 bg-[#ddd7cf]" />
             </div>
 
-            <h2 className="mt-8 text-4xl font-semibold text-[#2f312d]">My Dresses</h2>
+            <h2 className="mt-8 text-4xl font-semibold text-[#2f312d]">
+              {isOwner ? "My Dresses" : "Dresses"}
+            </h2>
             <p className="mt-2 text-[#6c736a]">
               {dressCount} handcrafted pieces shared on Atelier Folk
             </p>
@@ -210,22 +224,26 @@ export default function ProfilePage() {
                             active:scale-[0.98]">
                           View
                         </Link>
-                        <Link
-                          href={`/edit-dress/${dress.id}`}
-                          className="rounded-full border-black/10 bg-black px-5 py-2.5 text-sm font-medium text-white
-                            transition-all duration-300 ease-out
-                            hover:-translate-y-0.5 hover:scale-[1.02]
-                            hover:bg-black hover:shadow-lg hover:shadow-black/20
-                            active:scale-[0.98]">
-                          Edit
-                        </Link>
+                        {isOwner && (
+                          <Link
+                            href={`/edit-dress/${dress.id}`}
+                            className="rounded-full border-black/10 bg-black px-5 py-2.5 text-sm font-medium text-white
+                              transition-all duration-300 ease-out
+                              hover:-translate-y-0.5 hover:scale-[1.02]
+                              hover:bg-black hover:shadow-lg hover:shadow-black/20
+                              active:scale-[0.98]">
+                            Edit
+                          </Link>
+                        )}
                       </div>
-                      <button
-                        onClick={() => deleteDress(dress.id)}
-                        className="mt-3 text-sm text-[#af6660] transition hover:text-[#9a534d]"
-                      >
-                        Delete listing
-                      </button>
+                      {isOwner && (
+                        <button
+                          onClick={() => deleteDress(dress.id)}
+                          className="mt-3 text-sm text-[#af6660] transition hover:text-[#9a534d]"
+                        >
+                          Delete listing
+                        </button>
+                      )}
                     </div>
                   </CardFrame>
                 ))}

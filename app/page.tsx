@@ -13,9 +13,12 @@ import { supabase } from "@/lib/supabase";
 
 export default function Home() {
   const [dresses, setDresses] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setSearchQuery(new URLSearchParams(window.location.search).get("search") || "");
     loadDresses();
   }, []);
 
@@ -34,12 +37,45 @@ export default function Home() {
 
     if (error) {
       console.error(error);
+      setLoadError("We couldn't load dresses right now. Please try again later.");
+      setLoading(false);
       return;
     }
 
-    setDresses(data || []);
+    const sellerIds = Array.from(
+      new Set((data || []).map((dress: any) => dress.seller_id).filter(Boolean))
+    );
+    const { data: profiles, error: profileError } = sellerIds.length
+      ? await supabase.from("profiles").select("id, name").in("id", sellerIds)
+      : { data: [], error: null };
+
+    if (profileError) {
+      console.error(profileError);
+      setLoadError("We couldn't load creator names right now. Please try again later.");
+      setLoading(false);
+      return;
+    }
+
+    const creatorNames = new Map<string, string>();
+    profiles?.forEach((profile) => {
+      creatorNames.set(profile.id, profile.name || "");
+    });
+
+    setDresses(
+      (data || []).map((dress: any) => ({
+        ...dress,
+        creatorName: creatorNames.get(dress.seller_id) || "",
+      }))
+    );
     setLoading(false);
   }
+
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredDresses = dresses.filter((dress) =>
+    [dress.title, dress.creatorName].some((value) =>
+      value?.toLowerCase().includes(normalizedSearch)
+    )
+  );
 
   return (
     <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
@@ -88,7 +124,11 @@ export default function Home() {
             Discover handmade creations
           </h2>
 
-          {loading ? (
+          {loadError ? (
+            <p role="alert" className="py-10 text-center text-[#9a534d]">
+              {loadError}
+            </p>
+          ) : loading ? (
             <div className="text-center py-10">
               Loading dresses...
             </div>
@@ -96,9 +136,13 @@ export default function Home() {
             <div className="text-center py-10">
               No dresses available yet.
             </div>
+          ) : filteredDresses.length === 0 ? (
+            <p className="py-10 text-center text-[#71766e]">
+              No dresses found for “{searchQuery.trim()}”.
+            </p>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {dresses.map((dress) => (
+              {filteredDresses.map((dress) => (
                 <DressCard
                   key={dress.id}
                   dress={dress}
@@ -163,51 +207,6 @@ export default function Home() {
                 </div>
               </article>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* JOIN SECTION */}
-      <section id="join" className="bg-[#eef0ea] py-20">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="rounded-[2rem] border border-[#dfe3da] bg-white px-6 py-8 shadow-[0_20px_60px_rgba(42,49,39,0.04)] sm:px-8 lg:px-10">
-            <div className="grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
-                  Join the community
-                </p>
-
-                <h2 className="mt-3 text-4xl font-medium tracking-[-0.04em]">
-                  Share your work with a slower, more thoughtful audience.
-                </h2>
-
-                <p className="mt-4 max-w-xl text-base leading-7 text-[#676f67]">
-                  Apply to feature your pieces, connect with independent
-                  makers, and be part of a collection built around craft,
-                  story, and beautiful everyday wear.
-                </p>
-              </div>
-
-              <div className="rounded-[1.5rem] bg-[#f6f4ef] p-5 sm:p-6">
-                <label className="block text-sm font-medium text-[#4d544d]">
-                  Email
-                </label>
-
-                <input
-                  type="email"
-                  placeholder="hello@atelierfolk.com"
-                  className="mt-3 w-full rounded-2xl border border-[#dfe3da] bg-white px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#959a94]"
-                />
-
-                <button className="mt-4 w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white">
-                  Apply to join
-                </button>
-
-                <p className="mt-3 text-xs text-[#70776e]">
-                  We review each application within 3–5 working days.
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </section>

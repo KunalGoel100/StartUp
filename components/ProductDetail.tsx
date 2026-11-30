@@ -303,18 +303,20 @@ export default function ProductDetail({ product }: { product: any }) {
             <p className="mt-3 leading-7">{product.story}</p>
           </div>
 
-          <div className="mt-6 flex items-center justify-between rounded-2xl bg-white p-5">
+          <Link
+            href={`/profile?id=${product.sellerId}`}
+            aria-label={`View ${product.maker}'s profile`}
+            className="mt-6 flex items-center justify-between rounded-2xl bg-white p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98]"
+          >
             <div>
               <small>Made by</small>
-
-              <p className="font-semibold">{product.maker}</p>
+              <span className="block font-semibold">{product.maker}</span>
               <p className="flex items-center gap-1 text-sm"><MapPin size={14} />{product.city}</p>
             </div>
-
-            <button className="rounded-full border p-3">
+            <span className="rounded-full border p-3">
               <Share2 size={18} />
-            </button>
-          </div>
+            </span>
+          </Link>
         </div>
       </div>
 

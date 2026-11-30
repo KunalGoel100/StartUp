@@ -44,7 +44,7 @@ export default function CollectionPage() {
 
     setProduct({
       id: dress.id,
-
+      sellerId: dress.seller_id,
       title: dress.title,
 
       subtitle: "Handcrafted by an independent creator",
