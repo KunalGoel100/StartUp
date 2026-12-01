@@ -2,17 +2,26 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
+import Link from "next/link";
 
 import SiteHeader from "@/components/SiteHeader";
 import DressVisual from "@/components/DressVisual";
 import DressCard from "@/components/DressCard";
 
-import { creators } from "@/data/creators";
 import { collections } from "@/data/collections";
 import { supabase } from "@/lib/supabase";
 
+type CreatorProfile = {
+  id: string;
+  name: string | null;
+  city: string | null;
+  bio: string | null;
+  profile_image: string | null;
+};
+
 export default function Home() {
   const [dresses, setDresses] = useState<any[]>([]);
+  const [creators, setCreators] = useState<CreatorProfile[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -46,7 +55,10 @@ export default function Home() {
       new Set((data || []).map((dress: any) => dress.seller_id).filter(Boolean))
     );
     const { data: profiles, error: profileError } = sellerIds.length
-      ? await supabase.from("profiles").select("id, name").in("id", sellerIds)
+      ? await supabase
+          .from("profiles")
+          .select("id, name, city, bio, profile_image")
+          .in("id", sellerIds)
       : { data: [], error: null };
 
     if (profileError) {
@@ -55,6 +67,8 @@ export default function Home() {
       setLoading(false);
       return;
     }
+
+    setCreators(profiles || []);
 
     const creatorNames = new Map<string, string>();
     profiles?.forEach((profile) => {
@@ -141,7 +155,7 @@ export default function Home() {
               No dresses found for “{searchQuery.trim()}”.
             </p>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredDresses.map((dress) => (
                 <DressCard
                   key={dress.id}
@@ -153,63 +167,73 @@ export default function Home() {
         </div>
       </section>
 
-      {/* MAKERS SECTION */}
-      <section id="makers" className="py-20">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
-            The makers
-          </p>
-
-          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="text-4xl font-medium tracking-[-0.04em]">
-              Meet our creators
-            </h2>
-
-            <p className="max-w-xl text-base leading-7 text-[#666d65]">
-              Thoughtful design begins with small-batch experiments,
-              generous fabrics, and a deep respect for the way clothes
-              are worn every day.
+      {creators.length > 0 && (
+        <section id="makers" className="py-20">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+              The makers
             </p>
-          </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {creators.map((creator) => (
-              <article
-                key={creator.id}
-                className="overflow-hidden rounded-[1.75rem] border border-black/5 bg-white shadow-[0_20px_50px_rgba(43,49,38,0.06)]"
-              >
-                <div className="p-4">
-                  <DressVisual
-                    palette={creator.colors}
-                    className="h-64 rounded-[1.4rem]"
-                  />
-                </div>
+            <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <h2 className="text-4xl font-medium tracking-[-0.04em]">
+                Meet our creators
+              </h2>
 
-                <div className="px-6 pb-6 pt-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <h3 className="text-2xl font-medium tracking-[-0.03em]">
-                        {creator.name}
-                      </h3>
-                      <p className="mt-1 text-sm text-[#71786f]">
-                        {creator.city}
-                      </p>
-                    </div>
+              <p className="max-w-xl text-base leading-7 text-[#666d65]">
+                Thoughtful design begins with small-batch experiments,
+                generous fabrics, and a deep respect for the way clothes
+                are worn every day.
+              </p>
+            </div>
 
-                    <span className="rounded-full border border-[#dfe3da] bg-[#f8f7f3] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#697265]">
-                      {creator.palette}
-                    </span>
+            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {creators.map((creator) => (
+                <Link
+                  key={creator.id}
+                  href={`/profile?id=${creator.id}`}
+                  className="group overflow-hidden rounded-[1.75rem] border border-black/5 bg-white shadow-[0_20px_50px_rgba(43,49,38,0.06)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_28px_75px_rgba(42,49,39,0.12)]"
+                >
+                  <div className="p-4">
+                    <img
+                      src={
+                        creator.profile_image ||
+                        "https://placehold.co/600x600?text=Creator"
+                      }
+                      alt={creator.name || "Creator"}
+                      className="h-64 w-full rounded-[1.4rem] bg-[#f4f1eb] object-cover"
+                    />
                   </div>
 
-                  <p className="mt-5 text-sm leading-6 text-[#586156]">
-                    {creator.specialty}
-                  </p>
-                </div>
-              </article>
-            ))}
+                  <div className="px-6 pb-6 pt-3">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h3 className="text-2xl font-medium tracking-[-0.03em]">
+                          {creator.name || "Atelier Folk Creator"}
+                        </h3>
+                        {creator.city && (
+                          <p className="mt-1 text-sm text-[#71786f]">
+                            {creator.city}
+                          </p>
+                        )}
+                      </div>
+
+                      <span className="rounded-full border border-[#dfe3da] bg-[#f8f7f3] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#697265]">
+                        Creator
+                      </span>
+                    </div>
+
+                    {creator.bio && (
+                      <p className="mt-5 line-clamp-3 text-sm leading-6 text-[#586156]">
+                        {creator.bio}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <footer className="border-t border-black/5 px-5 py-8 text-sm text-[#7b8178]">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

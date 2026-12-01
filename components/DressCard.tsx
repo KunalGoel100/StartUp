@@ -1,12 +1,14 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import CardFrame from "@/components/CardFrame";
 import CardImage from "@/components/CardImage";
 
 type DressCardProps = {
+  actions?: ReactNode;
   dress: {
     id: string;
     title: string;
-    description: string;
+    description?: string | null;
     price: number;
     category?: string | null;
     dress_images?: {
@@ -15,34 +17,36 @@ type DressCardProps = {
   };
 };
 
-export default function DressCard({ dress }: DressCardProps) {
+export default function DressCard({ dress, actions }: DressCardProps) {
   const image =
     dress.dress_images?.[0]?.image_url ||
     "https://placehold.co/600x800?text=No+Image";
 
   return (
-    <Link href={`/collections/${dress.id}`}>
-      <CardFrame>
+    <CardFrame>
+      <Link href={`/collections/${dress.id}`} className="block">
         <CardImage
           src={image}
           alt={dress.title}
-          className="h-[430px] w-full object-cover"
+          className="h-[240px] w-full object-cover"
         />
 
-        <div className="p-6">
+        <div className="p-5">
           <div className="flex justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-[0.15em] text-[#899083]">
                 {dress.category || "Handmade"}
               </p>
 
-              <h3 className="mt-2 text-2xl font-medium text-[#2f3a2f]">
+              <h3 className="mt-2 text-xl font-medium text-[#2f3a2f]">
                 {dress.title}
               </h3>
 
-              <p className="mt-2 line-clamp-2 text-sm text-[#777d73]">
-                {dress.description}
-              </p>
+              {dress.description && (
+                <p className="mt-2 line-clamp-2 text-sm text-[#777d73]">
+                  {dress.description}
+                </p>
+              )}
             </div>
 
             <span className="whitespace-nowrap text-sm font-semibold text-[#2f3a2f]">
@@ -52,10 +56,10 @@ export default function DressCard({ dress }: DressCardProps) {
 
           <div
             className="
-              mt-5
+              mt-4
               border-t
               border-black/5
-              pt-4
+              pt-3
               text-sm
               font-medium
               text-[#596356]
@@ -67,7 +71,8 @@ export default function DressCard({ dress }: DressCardProps) {
             View dress details →
           </div>
         </div>
-      </CardFrame>
-    </Link>
+      </Link>
+      {actions && <div className="flex gap-2 px-5 pb-5">{actions}</div>}
+    </CardFrame>
   );
 }

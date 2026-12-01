@@ -5,11 +5,3 @@ export type Collection = {
   price:string; leadTime:string; 
   colors:[string,string]; accent:string; gallery:Palette[];
 };
-export type Creator = {
-  id: string;
-  name: string;
-  city: string;
-  specialty: string;
-  palette: string;
-  colors: [string, string, string];
-};

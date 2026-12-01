@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
-import CardFrame from "@/components/CardFrame";
-import CardImage from "@/components/CardImage";
+import DressCard from "@/components/DressCard";
 
 type Profile = {
   name?: string;
@@ -18,6 +17,7 @@ type Profile = {
 type Dress = {
   id: string;
   title: string;
+  description?: string | null;
   price: number;
   category?: string;
   dress_images?: { image_url: string }[];
@@ -199,53 +199,36 @@ export default function ProfilePage() {
             ) : (
               <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                 {dresses.map((dress) => (
-                  <CardFrame key={dress.id}>
-                    <CardImage
-                      src={
-                        dress.dress_images?.[0]?.image_url ||
-                        "https://placehold.co/600x800?text=Dress"
-                      }
-                      alt={dress.title}
-                      className="h-80 w-full object-cover"
-                    />
-                    <div className="p-5">
-                      <p className="text-xs uppercase tracking-[0.25em] text-[#9d8b7a]">
-                        {dress.category || "Fashion"}
-                      </p>
-                      <h3 className="mt-2 text-2xl font-medium text-[#2d2d2d]">{dress.title}</h3>
-                      <p className="mt-2 text-[#5f675d]">₹{dress.price}</p>
-                      <div className="mt-5 flex gap-2">
-                        <Link
-                          href={`/collections/${dress.id}`}
-                          className="rounded-full border-black/10 bg-black px-5 py-2.5 text-sm font-medium text-white
-                            transition-all duration-300 ease-out
-                            hover:-translate-y-0.5 hover:scale-[1.02]
-                            hover:bg-black hover:shadow-lg hover:shadow-black/20
-                            active:scale-[0.98]">
-                          View
-                        </Link>
-                        {isOwner && (
+                  <DressCard
+                    key={dress.id}
+                    dress={dress}
+                    actions={
+                      isOwner && (
+                        <>
                           <Link
                             href={`/edit-dress/${dress.id}`}
-                            className="rounded-full border-black/10 bg-black px-5 py-2.5 text-sm font-medium text-white
+                            className="inline-flex items-center justify-center rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white
                               transition-all duration-300 ease-out
                               hover:-translate-y-0.5 hover:scale-[1.02]
-                              hover:bg-black hover:shadow-lg hover:shadow-black/20
-                              active:scale-[0.98]">
+                              hover:shadow-lg hover:shadow-black/20
+                              active:scale-[0.98]"
+                          >
                             Edit
                           </Link>
-                        )}
-                      </div>
-                      {isOwner && (
-                        <button
-                          onClick={() => deleteDress(dress.id)}
-                          className="mt-3 text-sm text-[#af6660] transition hover:text-[#9a534d]"
-                        >
-                          Delete listing
-                        </button>
-                      )}
-                    </div>
-                  </CardFrame>
+                          <button
+                            onClick={() => deleteDress(dress.id)}
+                            className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600
+                              transition-all duration-300 ease-out
+                              hover:-translate-y-0.5 hover:scale-[1.02]
+                              hover:bg-red-100 hover:shadow-lg hover:shadow-red-100
+                              active:scale-[0.98]"
+                          >
+                            Delete
+                          </button>
+                        </>
+                      )
+                    }
+                  />
                 ))}
               </div>
             )}
