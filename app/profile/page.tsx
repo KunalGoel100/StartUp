@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Star } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
 import DressCard from "@/components/DressCard";
@@ -23,11 +24,28 @@ type Dress = {
   dress_images?: { image_url: string }[];
 };
 
+type Review = {
+  reviewer_id: string;
+  reviewer_name: string;
+  review_text: string;
+  rating: number;
+  created_at: string;
+};
+
 export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [dressCount, setDressCount] = useState(0);
   const [dresses, setDresses] = useState<Dress[]>([]);
+  const [creatorId, setCreatorId] = useState("");
   const [isOwner, setIsOwner] = useState(false);
+  const [reviewerId, setReviewerId] = useState<string | null>(null);
+  const [reviewerName, setReviewerName] = useState("");
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviewText, setReviewText] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [editingReview, setEditingReview] = useState(false);
+  const [reviewError, setReviewError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -39,14 +57,17 @@ export default function ProfilePage() {
     const profileId =
       new URLSearchParams(window.location.search).get("id") || user?.id;
 
+    setReviewerId(user?.id || null);
+
     if (!profileId) {
       setLoading(false);
       return;
     }
 
+    setCreatorId(profileId);
     setIsOwner(user?.id === profileId);
 
-    const [profileResult, countResult, dressResult] = await Promise.all([
+    const [profileResult, countResult, dressResult, reviewResult] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", profileId).single(),
       supabase.from("dresses").select("*", { count: "exact", head: true }).eq("seller_id", profileId),
       supabase
@@ -54,12 +75,196 @@ export default function ProfilePage() {
         .select("*, dress_images(image_url)")
         .eq("seller_id", profileId)
         .order("created_at", { ascending: false }),
+      supabase
+        .from("reviews")
+        .select("reviewer_id, review_text, rating, created_at")
+        .eq("seller_id", profileId)
+        .order("created_at", { ascending: false }),
     ]);
 
     setProfile(profileResult.data);
     setDressCount(countResult.count || 0);
     setDresses(dressResult.data || []);
+
+    if (reviewResult.error) {
+      setReviewError("We couldn't load reviews right now. Please try again later.");
+    } else {
+      const loadedReviews = reviewResult.data || [];
+      const reviewerIds = Array.from(
+        new Set(loadedReviews.map((review) => review.reviewer_id).filter(Boolean))
+      );
+      const { data: reviewerProfiles, error: reviewerProfilesError } = reviewerIds.length
+        ? await supabase.from("profiles").select("id, name").in("id", reviewerIds)
+        : { data: [], error: null };
+
+      if (reviewerProfilesError) {
+        setReviewError("We couldn't load review authors right now. Please try again later.");
+      } else {
+        const names = new Map(
+          (reviewerProfiles || []).map((reviewerProfile) => [
+            reviewerProfile.id,
+            reviewerProfile.name || "Atelier Folk member",
+          ])
+        );
+        setReviews(
+          loadedReviews.map((review) => ({
+            ...review,
+            reviewer_name: names.get(review.reviewer_id) || "Atelier Folk member",
+          }))
+        );
+      }
+    }
+
+    if (user) {
+      const { data: reviewerProfile } = await supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", user.id)
+        .maybeSingle();
+      setReviewerName(reviewerProfile?.name || "Atelier Folk member");
+    }
+
     setLoading(false);
+  }
+
+  async function submitReview(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setReviewError("");
+
+    if (!reviewerId) {
+      setReviewError("Please sign in to leave a review.");
+      return;
+    }
+    if (reviewerId === creatorId) {
+      setReviewError("You can't review your own creator profile.");
+      return;
+    }
+    if (reviews.some((review) => review.reviewer_id === reviewerId)) {
+      setReviewError("You already reviewed this creator. You can edit your review below.");
+      return;
+    }
+
+    const trimmedReview = reviewText.trim();
+    if (!trimmedReview) {
+      setReviewError("Write a few words before submitting your review.");
+      return;
+    }
+
+    setReviewSubmitting(true);
+    const { error } = await supabase.from("reviews").insert({
+      seller_id: creatorId,
+      reviewer_id: reviewerId,
+      review_text: trimmedReview,
+      rating: reviewRating,
+    });
+
+    if (error) {
+      setReviewError(error.message);
+      setReviewSubmitting(false);
+      return;
+    }
+
+    setReviews((current) => [
+      {
+        reviewer_id: reviewerId,
+        reviewer_name: reviewerName || "Atelier Folk member",
+        review_text: trimmedReview,
+        rating: reviewRating,
+        created_at: new Date().toISOString(),
+      },
+      ...current,
+    ]);
+    setReviewText("");
+    setReviewRating(5);
+    setReviewSubmitting(false);
+  }
+
+  function startEditingReview(review: Review) {
+    setReviewText(review.review_text);
+    setReviewRating(review.rating);
+    setReviewError("");
+    setEditingReview(true);
+  }
+
+  function cancelEditingReview() {
+    setReviewText("");
+    setReviewRating(5);
+    setReviewError("");
+    setEditingReview(false);
+  }
+
+  async function updateReview(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setReviewError("");
+
+    if (!reviewerId) {
+      setReviewError("Please sign in to update your review.");
+      return;
+    }
+
+    const trimmedReview = reviewText.trim();
+    if (!trimmedReview) {
+      setReviewError("Write a few words before saving your review.");
+      return;
+    }
+
+    setReviewSubmitting(true);
+    const { data, error } = await supabase
+      .from("reviews")
+      .update({ review_text: trimmedReview, rating: reviewRating })
+      .eq("seller_id", creatorId)
+      .eq("reviewer_id", reviewerId)
+      .select("reviewer_id");
+
+    if (error || !data?.length) {
+      setReviewError(error?.message || "Your review could not be updated.");
+      setReviewSubmitting(false);
+      return;
+    }
+
+    setReviews((current) =>
+      current.map((review) =>
+        review.reviewer_id === reviewerId
+          ? {
+              ...review,
+              review_text: trimmedReview,
+              rating: reviewRating,
+              created_at: new Date().toISOString(),
+            }
+          : review
+      )
+    );
+    setEditingReview(false);
+    setReviewText("");
+    setReviewRating(5);
+    setReviewSubmitting(false);
+  }
+
+  async function deleteReview() {
+    if (!reviewerId || !window.confirm("Are you sure you want to delete your review?")) {
+      return;
+    }
+
+    setReviewError("");
+    setReviewSubmitting(true);
+    const { data, error } = await supabase
+      .from("reviews")
+      .delete()
+      .eq("seller_id", creatorId)
+      .eq("reviewer_id", reviewerId)
+      .select("reviewer_id");
+
+    if (error || !data?.length) {
+      setReviewError(error?.message || "Your review could not be deleted.");
+      setReviewSubmitting(false);
+      return;
+    }
+
+    setReviews((current) =>
+      current.filter((review) => review.reviewer_id !== reviewerId)
+    );
+    cancelEditingReview();
+    setReviewSubmitting(false);
   }
 
   async function deleteDress(dressId: string) {
@@ -90,6 +295,10 @@ export default function ProfilePage() {
 
     window.location.href = "/";
   }
+
+  const ownReview = reviewerId
+    ? reviews.find((review) => review.reviewer_id === reviewerId)
+    : undefined;
 
   if (loading) {
     return (
@@ -233,6 +442,199 @@ export default function ProfilePage() {
               </div>
             )}
           </section>
+
+          {dressCount > 0 && (
+            <section className="mt-20">
+              <div className="flex items-center gap-4">
+                <div className="h-px flex-1 bg-[#ddd7cf]" />
+                <span className="text-xs uppercase tracking-[0.35em] text-[#90867b]">
+                  Community notes
+                </span>
+                <div className="h-px flex-1 bg-[#ddd7cf]" />
+              </div>
+
+              <div className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+                <div className="rounded-[2rem] bg-white p-7 shadow-sm sm:p-9">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+                    Reviews
+                  </p>
+                  <h2 className="mt-2 text-3xl font-semibold text-[#2f312d]">
+                    Notes for {profile?.name || "this creator"}
+                  </h2>
+                  <p className="mt-3 leading-7 text-[#6c736a]">
+                    Share your experience with this creator and their work.
+                  </p>
+                  {reviewError && (
+                    <p role="alert" className="mt-4 text-sm text-[#9a534d]">
+                      {reviewError}
+                    </p>
+                  )}
+
+                  {isOwner ? (
+                    <p className="mt-6 rounded-2xl bg-[#f8f7f3] p-4 text-sm leading-6 text-[#6c736a]">
+                      Reviews from the community will appear here.
+                    </p>
+                  ) : reviewerId ? ownReview && !editingReview ? (
+                    <p className="mt-6 rounded-2xl bg-[#f8f7f3] p-4 text-sm leading-6 text-[#6c736a]">
+                      You’ve already shared a review. You can update or remove
+                      it using the controls on your review.
+                    </p>
+                  ) : (
+                    <form
+                      onSubmit={editingReview ? updateReview : submitReview}
+                      className="mt-6"
+                    >
+                      <label className="block text-sm font-medium text-[#3d453c]">
+                        Your rating
+                      </label>
+                      <div className="mt-2 flex gap-1" role="group" aria-label="Choose a rating">
+                        {[1, 2, 3, 4, 5].map((rating) => (
+                          <button
+                            key={rating}
+                            type="button"
+                            onClick={() => setReviewRating(rating)}
+                            aria-label={`${rating} star${rating === 1 ? "" : "s"}`}
+                            aria-pressed={reviewRating === rating}
+                            className="rounded-full p-1 transition hover:scale-110"
+                          >
+                            <Star
+                              size={23}
+                              className={
+                                rating <= reviewRating
+                                  ? "fill-[#c49a62] text-[#c49a62]"
+                                  : "text-[#d6d2c9]"
+                              }
+                            />
+                          </button>
+                        ))}
+                      </div>
+
+                      <label
+                        htmlFor="creator-review"
+                        className="mt-5 block text-sm font-medium text-[#3d453c]"
+                      >
+                        Your review
+                      </label>
+                      <textarea
+                        id="creator-review"
+                        required
+                        maxLength={1000}
+                        rows={4}
+                        value={reviewText}
+                        onChange={(event) => setReviewText(event.target.value)}
+                        placeholder="What did you enjoy about this creator?"
+                        className="mt-2 w-full resize-y rounded-2xl border border-[#dfe3da] bg-[#f8f7f3] px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10"
+                      />
+
+                      <div className="mt-4 flex flex-wrap gap-3">
+                        <button
+                          type="submit"
+                          disabled={reviewSubmitting}
+                          className="rounded-full bg-[#2f3b31] px-6 py-3 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {reviewSubmitting
+                            ? editingReview
+                              ? "Saving..."
+                              : "Submitting..."
+                            : editingReview
+                              ? "Save changes"
+                              : "Share review"}
+                        </button>
+                        {editingReview && (
+                          <button
+                            type="button"
+                            onClick={cancelEditingReview}
+                            disabled={reviewSubmitting}
+                            className="rounded-full border border-[#dfe3da] px-6 py-3 text-sm font-medium text-[#596356] transition hover:bg-[#f8f7f3] disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  ) : (
+                    <p className="mt-6 rounded-2xl bg-[#f8f7f3] p-4 text-sm leading-6 text-[#6c736a]">
+                      <Link
+                        href="/login"
+                        className="font-medium text-[#2f3b31] underline decoration-[#c4cbbf] underline-offset-4"
+                      >
+                        Sign in
+                      </Link>{" "}
+                      to share a review.
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-4">
+                  {reviews.length === 0 ? (
+                    <div className="rounded-[2rem] border border-dashed border-[#d8d2c8] bg-white/60 p-10 text-center text-[#6c736a]">
+                      No reviews yet. Be the first to share a kind note.
+                    </div>
+                  ) : (
+                    reviews.map((review, index) => (
+                      <article
+                        key={`${review.reviewer_id}-${review.created_at}-${index}`}
+                        className="rounded-[2rem] bg-white p-6 shadow-sm sm:p-7"
+                      >
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div>
+                            <h3 className="font-medium text-[#2f312d]">
+                              {review.reviewer_name}
+                            </h3>
+                            <time
+                              dateTime={review.created_at}
+                              className="mt-1 block text-xs text-[#8b9088]"
+                            >
+                              {new Date(review.created_at).toLocaleDateString()}
+                            </time>
+                          </div>
+                          <div
+                            className="flex gap-0.5"
+                            aria-label={`${review.rating} out of 5 stars`}
+                          >
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Star
+                                key={star}
+                                size={16}
+                                className={
+                                  star <= review.rating
+                                    ? "fill-[#c49a62] text-[#c49a62]"
+                                    : "text-[#d6d2c9]"
+                                }
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        <p className="mt-4 whitespace-pre-wrap leading-7 text-[#5c645a]">
+                          {review.review_text}
+                        </p>
+                        {reviewerId === review.reviewer_id && (
+                          <div className="mt-5 flex gap-2 border-t border-black/5 pt-4">
+                            <button
+                              type="button"
+                              onClick={() => startEditingReview(review)}
+                              disabled={reviewSubmitting}
+                              className="rounded-full border border-[#dfe3da] px-4 py-2 text-sm font-medium text-[#596356] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#f8f7f3] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              Edit review
+                            </button>
+                            <button
+                              type="button"
+                              onClick={deleteReview}
+                              disabled={reviewSubmitting}
+                              className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              Delete review
+                            </button>
+                          </div>
+                        )}
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </>
