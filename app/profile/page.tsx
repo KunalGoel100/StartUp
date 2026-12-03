@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Star } from "lucide-react";
+import { MapPin, Star } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
 import DressCard from "@/components/DressCard";
@@ -314,73 +314,78 @@ export default function ProfilePage() {
       <SiteHeader />
       <main className="min-h-screen bg-[#f8f7f3]">
         <div className="mx-auto max-w-6xl px-5 py-12">
-          <section className="overflow-hidden rounded-[2rem] bg-white shadow-sm">
-            <div className="h-28 bg-[#e7ddd3]" />
-            <div className="px-8 pb-10">
-              <div className="-mt-16 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-end sm:text-left">
-                  <img
-                    src={profile?.profile_image || "https://placehold.co/300x300?text=Profile"}
-                    alt="Profile"
-                    className="h-45 w-45 rounded-full border-4 border-white bg-white object-cover shadow-md"
-                  />
-                  <div className="min-w-0 pb-1">
-                    <h1 className="text-4xl font-semibold tracking-tight text-[#2f312d]">
-                      {profile?.name || "Unnamed Creator"}
-                    </h1>
-                    <p className="mt-2 text-[#6c736a]">
-                      📍 {profile?.city || "Location not specified"}
-                    </p>
-                    {isOwner && (
-                      <p className="mt-1 break-all text-[#8b9088]">
-                        {profile?.email || "Email not specified"}
-                      </p>
-                    )}
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <span className="rounded-full bg-[#f4f1eb] px-4 py-2 text-sm text-[#5e655b]">
-                        {dressCount} Dresses
-                      </span>
-                      <span className="rounded-full bg-[#f4f1eb] px-4 py-2 text-sm text-[#5e655b]">
-                        Creator
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                {isOwner && (
-                  <div className="flex gap-3">
-                    <Link
-                      href="/profile/edit"
-                      className="inline-flex items-center justify-center rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white
-                        transition-all duration-300 ease-out
-                        hover:-translate-y-0.5 hover:scale-[1.02]
-                        hover:shadow-lg hover:shadow-black/20
-                        active:scale-[0.98]"
-                    >
-                      Edit Profile
-                    </Link>
+          <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#e3e5dc] bg-[#e9ece5] shadow-[0_24px_70px_rgba(42,49,39,0.08)]">
+            <div className="pointer-events-none absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full bg-white/60 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-[#d8cbbd]/35 blur-3xl" />
 
-                    <button
-                      onClick={logout}
-                      className="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600
-                        transition-all duration-300 ease-out
-                        hover:-translate-y-0.5 hover:scale-[1.02]
-                        hover:bg-red-100 hover:shadow-lg hover:shadow-red-100
-                        active:scale-[0.98]"
-                    >
-                      Logout
-                    </button>
-                  </div>
-                )}
+            <div className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center lg:gap-12 lg:p-12">
+              <div className="order-2 min-w-0 lg:order-1">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#788171]">
+                    Atelier Folk <span className="px-1 text-[#b2aa9e]">/</span> Creator
+                  </p>
+                  {isOwner && (
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href="/profile/edit"
+                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                      >
+                        Edit profile
+                      </Link>
+                      <button
+                        onClick={logout}
+                        className="inline-flex items-center justify-center rounded-full border border-[#a76159]/20 bg-white/50 px-4 py-2 text-sm font-medium text-[#9a534d] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#9a534d]/10 active:scale-[0.98]"
+                      >
+                        Log out
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <h1 className="mt-7 break-words font-serif text-5xl font-medium leading-[1.05] tracking-[-0.045em] text-[#2f312d] sm:text-6xl">
+                  {profile?.name || "Unnamed Creator"}
+                </h1>
+
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#667061]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={15} strokeWidth={1.8} />
+                    {profile?.city || "Location not specified"}
+                  </span>
+                  {isOwner && profile?.email && (
+                    <span className="break-all text-[#858b80]">{profile.email}</span>
+                  )}
+                </div>
+
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <span className="rounded-full border border-white/70 bg-white/55 px-4 py-2 text-sm text-[#4f5c4d] shadow-sm shadow-[#52604e]/5">
+                    {dressCount} {dressCount === 1 ? "Dress" : "Dresses"}
+                  </span>
+                  <span className="rounded-full border border-white/70 bg-white/55 px-4 py-2 text-sm text-[#4f5c4d] shadow-sm shadow-[#52604e]/5">
+                    Independent creator
+                  </span>
+                </div>
+
+                <div className="mt-9 max-w-2xl border-t border-[#788171]/20 pt-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#788171]">
+                    {isOwner ? "My story" : "A little about"}
+                  </p>
+                  <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#596356]">
+                    {profile?.bio ||
+                      "Tell buyers about yourself, your inspiration, and the story behind your creations."}
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-10 max-w-3xl">
-                <h2 className="text-3xl font-medium text-[#2f312d]">
-                  {isOwner ? "My Story" : "About"}
-                </h2>
-                <p className="mt-4 leading-8 text-[#5c645a]">
-                  {profile?.bio ||
-                    "Tell buyers about yourself, your inspiration, and the story behind your creations."}
-                </p>
+              <div className="relative order-1 mx-auto w-full max-w-[15rem] lg:order-2 lg:max-w-none">
+                <div className="absolute -inset-2 rotate-3 rounded-[2rem] bg-white/55 shadow-sm" />
+                <img
+                  src={profile?.profile_image || "https://placehold.co/600x800?text=Creator"}
+                  alt={profile?.name || "Creator profile"}
+                  className="relative h-64 w-full rounded-[1.65rem] border border-white/80 bg-[#f4f1eb] object-cover shadow-[0_18px_45px_rgba(47,49,45,0.16)] sm:h-80 lg:h-[25rem]"
+                />
+                <span className="absolute bottom-4 left-4 rounded-full border border-white/70 bg-white/75 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#596356] shadow-sm backdrop-blur">
+                  Made with intention
+                </span>
               </div>
             </div>
           </section>
