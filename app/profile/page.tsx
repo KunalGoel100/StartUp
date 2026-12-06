@@ -313,12 +313,12 @@ export default function ProfilePage() {
     <>
       <SiteHeader />
       <main className="min-h-screen bg-[#f8f7f3]">
-        <div className="mx-auto max-w-6xl px-5 py-12">
+        <div className="mx-auto max-w-6xl px-4 py-7 sm:px-5 sm:py-12">
           <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#e3e5dc] bg-[#e9ece5] shadow-[0_24px_70px_rgba(42,49,39,0.08)]">
             <div className="pointer-events-none absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full bg-white/60 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-[#d8cbbd]/35 blur-3xl" />
 
-            <div className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center lg:gap-12 lg:p-12">
+            <div className="grid gap-6 p-5 sm:gap-8 sm:p-9 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center lg:gap-12 lg:p-12">
               <div className="order-2 min-w-0 lg:order-1">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#788171]">
@@ -342,7 +342,7 @@ export default function ProfilePage() {
                   )}
                 </div>
 
-                <h1 className="mt-7 break-words font-serif text-5xl font-medium leading-[1.05] tracking-[-0.045em] text-[#2f312d] sm:text-6xl">
+                <h1 className="mt-6 break-words font-serif text-4xl font-medium leading-[1.05] tracking-[-0.045em] text-[#2f312d] sm:mt-7 sm:text-6xl">
                   {profile?.name || "Unnamed Creator"}
                 </h1>
 
@@ -376,12 +376,12 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="relative order-1 mx-auto w-full max-w-[15rem] lg:order-2 lg:max-w-none">
+              <div className="relative order-1 mx-auto w-full max-w-[13rem] sm:max-w-[15rem] lg:order-2 lg:max-w-none">
                 <div className="absolute -inset-2 rotate-3 rounded-[2rem] bg-white/55 shadow-sm" />
                 <img
                   src={profile?.profile_image || "https://placehold.co/600x800?text=Creator"}
                   alt={profile?.name || "Creator profile"}
-                  className="relative h-64 w-full rounded-[1.65rem] border border-white/80 bg-[#f4f1eb] object-cover shadow-[0_18px_45px_rgba(47,49,45,0.16)] sm:h-80 lg:h-[25rem]"
+                  className="relative h-56 w-full rounded-[1.65rem] border border-white/80 bg-[#f4f1eb] object-cover shadow-[0_18px_45px_rgba(47,49,45,0.16)] sm:h-80 lg:h-[25rem]"
                 />
                 <span className="absolute bottom-4 left-4 rounded-full border border-white/70 bg-white/75 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#596356] shadow-sm backdrop-blur">
                   Made with intention
@@ -390,7 +390,7 @@ export default function ProfilePage() {
             </div>
           </section>
 
-          <section className="mt-16">
+          <section className="mt-12 sm:mt-16">
             <div className="flex items-center gap-4">
               <div className="h-px flex-1 bg-[#ddd7cf]" />
               <span className="text-xs uppercase tracking-[0.35em] text-[#90867b]">
@@ -399,7 +399,7 @@ export default function ProfilePage() {
               <div className="h-px flex-1 bg-[#ddd7cf]" />
             </div>
 
-            <h2 className="mt-8 text-4xl font-semibold text-[#2f312d]">
+            <h2 className="mt-7 text-3xl font-semibold text-[#2f312d] sm:mt-8 sm:text-4xl">
               {isOwner ? "My Dresses" : "Dresses"}
             </h2>
             <p className="mt-2 text-[#6c736a]">
@@ -411,7 +411,7 @@ export default function ProfilePage() {
                 No dresses uploaded yet.
               </div>
             ) : (
-              <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-5 md:mt-8 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
                 {dresses.map((dress) => (
                   <DressCard
                     key={dress.id}
@@ -449,7 +449,7 @@ export default function ProfilePage() {
           </section>
 
           {dressCount > 0 && (
-            <section className="mt-20">
+            <section className="mt-14 sm:mt-20">
               <div className="flex items-center gap-4">
                 <div className="h-px flex-1 bg-[#ddd7cf]" />
                 <span className="text-xs uppercase tracking-[0.35em] text-[#90867b]">
@@ -458,8 +458,8 @@ export default function ProfilePage() {
                 <div className="h-px flex-1 bg-[#ddd7cf]" />
               </div>
 
-              <div className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-                <div className="rounded-[2rem] bg-white p-7 shadow-sm sm:p-9">
+              <div className="mt-6 grid gap-5 sm:mt-8 sm:gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+                <div className="rounded-[1.5rem] bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-9">
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
                     Reviews
                   </p>
@@ -572,14 +572,14 @@ export default function ProfilePage() {
 
                 <div className="space-y-4">
                   {reviews.length === 0 ? (
-                    <div className="rounded-[2rem] border border-dashed border-[#d8d2c8] bg-white/60 p-10 text-center text-[#6c736a]">
+                    <div className="rounded-[1.5rem] border border-dashed border-[#d8d2c8] bg-white/60 p-7 text-center text-[#6c736a] sm:rounded-[2rem] sm:p-10">
                       No reviews yet. Be the first to share a kind note.
                     </div>
                   ) : (
                     reviews.map((review, index) => (
                       <article
                         key={`${review.reviewer_id}-${review.created_at}-${index}`}
-                        className="rounded-[2rem] bg-white p-6 shadow-sm sm:p-7"
+                        className="rounded-[1.5rem] bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-7"
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div>

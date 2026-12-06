@@ -10,8 +10,11 @@ import {
   ChevronRight,
   Heart,
   MapPin,
+  MessageCircle,
+  ShoppingCart,
   Share2,
   X,
+  Zap,
   ZoomIn,
   ZoomOut,
   RotateCcw,
@@ -151,16 +154,16 @@ export default function ProductDetail({ product }: { product: any }) {
   }, [lightboxOpen, product.gallery?.length]);
 
   return (
-    <div className="mx-auto max-w-7xl px-5 pb-20 pt-8 lg:px-8">
-      <Link href="/" className="mb-8 flex items-center gap-2 text-sm font-medium text-[#636b60]">
+    <div className="mx-auto max-w-7xl px-4 pb-14 pt-5 sm:px-5 sm:pb-20 sm:pt-8 lg:px-8">
+      <Link href="/" className="mb-5 flex items-center gap-2 text-sm font-medium text-[#636b60] sm:mb-8">
         <ArrowLeft size={17} /> Back to collections
       </Link>
 
-      <div className="grid gap-10 lg:grid-cols-[1.08fr_.92fr]">
+      <div className="grid gap-7 lg:grid-cols-[1.08fr_.92fr] lg:gap-10">
         <div>
-          <div className="relative overflow-hidden rounded-[2rem] bg-white">
+          <div className="relative overflow-hidden rounded-[1.5rem] bg-white sm:rounded-[2rem]">
             <div
-              className="relative h-[540px] w-full cursor-zoom-in overflow-hidden sm:h-[680px]"
+              className="relative h-[min(62svh,480px)] w-full cursor-zoom-in overflow-hidden sm:h-[680px]"
               onClick={() => {
                 setLightboxOpen(true);
                 resetZoom();
@@ -203,7 +206,7 @@ export default function ProductDetail({ product }: { product: any }) {
           </div>
 
           {product.gallery?.length > 0 && (
-            <div className="mt-4 grid grid-cols-4 gap-3">
+            <div className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:gap-3">
               {product.gallery.map((img: any, i: number) => (
                 <button
                   key={i}
@@ -214,7 +217,7 @@ export default function ProductDetail({ product }: { product: any }) {
                       : "border-transparent opacity-70"
                   }`}
                 >
-                  <img src={img.image_url} alt={`${product.title}-${i}`} className="h-28 w-full object-cover sm:h-36" />
+                  <img src={img.image_url} alt={`${product.title}-${i}`} className="h-20 w-full object-cover sm:h-28 md:h-36" />
                 </button>
               ))}
             </div>
@@ -228,21 +231,14 @@ export default function ProductDetail({ product }: { product: any }) {
 
           <div className="mt-3 flex justify-between gap-6">
             <div>
-              <h1 className="text-4xl font-medium sm:text-5xl">{product.title}</h1>
+              <h1 className="break-words text-3xl font-medium sm:text-5xl">{product.title}</h1>
               <p className="mt-2 text-[#757c72]">{product.subtitle}</p>
             </div>
-
-            <button
-              onClick={() => setSaved(!saved)}
-              className="h-fit rounded-full border bg-white p-3"
-            >
-              <Heart className={saved ? "fill-[#7d8878] text-[#7d8878]" : ""} />
-            </button>
           </div>
 
-          <p className="mt-7 text-2xl font-semibold">{product.price}</p>
+          <p className="mt-5 text-2xl font-semibold sm:mt-7">{product.price}</p>
           <p className="mt-2 text-sm text-[#71786e]">{product.leadTime}</p>
-          <p className="mt-7 leading-7 text-[#5f675d]">{product.description}</p>
+          <p className="mt-5 leading-7 text-[#5f675d] sm:mt-7">{product.description}</p>
 
           <div className="mt-8">
             <p className="text-sm font-semibold">Choose size</p>
@@ -264,17 +260,54 @@ export default function ProductDetail({ product }: { product: any }) {
             </div>
           </div>
 
-          <button
-            onClick={() => size && setSent(true)}
-            className={`mt-7 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-sm font-medium text-white ${
-              size
-                ? "bg-[#2f3b31]"
-                : "cursor-not-allowed bg-[#9ba198]"
-            }`}
-          >
-            Contact maker about this dress
-            <ArrowRight size={16} />
-          </button>
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setSaved(!saved)}
+              aria-pressed={saved}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-3 text-xs font-medium sm:gap-2 sm:px-4 sm:text-sm ${
+                saved
+                  ? "border-[#c9d2c4] bg-[#e8eee5] text-[#4f5c4d]"
+                  : "border-[#dfe3da] bg-white/80 text-[#465043]"
+              } transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]`}
+            >
+              <Heart
+                size={17}
+                className={saved ? "fill-[#7d8878] text-[#7d8878]" : ""}
+              />
+              Wishlist
+            </button>
+
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#dfe3da] bg-white/80 px-2.5 py-3 text-xs font-medium text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm"
+            >
+              <ShoppingCart size={17} />
+              Add to Cart
+            </button>
+
+            <button
+              type="button"
+              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2f3b31] px-5 py-3.5 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#3b493c] hover:shadow-lg hover:shadow-[#2f3b31]/20 active:scale-[0.98]"
+            >
+              <Zap size={17} />
+              Buy Now
+            </button>
+
+            <button
+              type="button"
+              onClick={() => size && setSent(true)}
+              className={`col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full border px-5 py-3.5 text-sm font-medium transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] ${
+                size
+                  ? "border-[#cfd6ca] bg-white/75 text-[#354034] hover:bg-white"
+                  : "cursor-not-allowed border-transparent bg-[#9ba198] text-white"
+              }`}
+            >
+              <MessageCircle size={17} />
+              Chat with Seller
+              <ArrowRight size={16} />
+            </button>
+          </div>
 
           {!size && <p className="mt-2 text-center text-xs">Select a size first.</p>}
 

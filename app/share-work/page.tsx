@@ -138,7 +138,7 @@ export default function ShareWorkPage() {
   return (
     <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
       <header className="border-b border-black/5 bg-[#f8f7f3]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4 lg:px-8">
           <Link href="/" className="text-xl font-semibold tracking-[-0.04em]">
             Atelier Folk
           </Link>
@@ -151,12 +151,12 @@ export default function ShareWorkPage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-5 py-12 lg:px-8">
-        <div className="mb-8">
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-12 lg:px-8">
+        <div className="mb-6 sm:mb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
             Share your work
           </p>
-          <h1 className="mt-3 text-4xl font-medium tracking-[-0.05em] sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
             Apply to feature your next dress.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-[#666d65]">
@@ -170,7 +170,7 @@ export default function ShareWorkPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="space-y-6 rounded-[2rem] border border-black/5 bg-white p-6 shadow-[0_24px_70px_rgba(42,49,39,0.05)] sm:p-8">
+          <div className="space-y-6 rounded-[1.5rem] border border-black/5 bg-white p-5 shadow-[0_24px_70px_rgba(42,49,39,0.05)] sm:rounded-[2rem] sm:p-8">
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-sm font-medium text-[#4d544d]">
                 Maker name

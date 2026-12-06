@@ -96,22 +96,22 @@ export default function Home() {
       <SiteHeader />
 
       {/* HERO SECTION */}
-      <section className="mx-auto max-w-7xl px-5 pb-20 pt-16 lg:px-8">
-        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_.95fr]">
+      <section className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-5 sm:pb-20 sm:pt-16 lg:px-8">
+        <div className="grid items-center gap-9 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
           <div className="max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#dfe3da] bg-white/70 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#697265]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#dfe3da] bg-white/70 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#697265] sm:mb-7 sm:px-4 sm:text-xs">
               <Sparkles size={14} />
               Made slowly, shared proudly
             </div>
 
-            <h1 className="text-5xl font-medium leading-[1.03] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
+            <h1 className="text-[2.65rem] font-medium leading-[1.02] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
               Beautiful clothes,
               <span className="block font-serif italic text-[#788171]">
                 made for the joy of it.
               </span>
             </h1>
 
-            <p className="mt-7 max-w-xl text-lg leading-8 text-[#71766e]">
+            <p className="mt-5 max-w-xl text-base leading-7 text-[#71766e] sm:mt-7 sm:text-lg sm:leading-8">
               Discover thoughtful dresses created by independent hobbyists
               and explore every detail behind each piece.
             </p>
@@ -119,7 +119,7 @@ export default function Home() {
 
           <DressVisual
             palette={collections[0].gallery[0]}
-            className="h-[520px] rounded-[2rem]"
+            className="h-[340px] rounded-[1.5rem] sm:h-[420px] sm:rounded-[2rem] lg:h-[520px]"
           />
         </div>
       </section>
@@ -127,14 +127,14 @@ export default function Home() {
       {/* DYNAMIC DRESSES */}
       <section
         id="discover"
-        className="border-y border-black/5 bg-white/55 py-20"
+        className="border-y border-black/5 bg-white/55 py-12 sm:py-20"
       >
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
             Latest Dresses
           </p>
 
-          <h2 className="mb-10 mt-3 text-4xl font-medium tracking-[-0.04em]">
+          <h2 className="mb-7 mt-3 text-3xl font-medium tracking-[-0.04em] sm:mb-10 sm:text-4xl">
             Discover handmade creations
           </h2>
 
@@ -168,14 +168,14 @@ export default function Home() {
       </section>
 
       {creators.length > 0 && (
-        <section id="makers" className="py-20">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <section id="makers" className="py-12 sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
               The makers
             </p>
 
             <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <h2 className="text-4xl font-medium tracking-[-0.04em]">
+              <h2 className="text-3xl font-medium tracking-[-0.04em] sm:text-4xl">
                 Meet our creators
               </h2>
 
@@ -186,7 +186,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-7 grid gap-5 md:mt-10 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
               {creators.map((creator) => (
                 <Link
                   key={creator.id}
@@ -200,11 +200,11 @@ export default function Home() {
                         "https://placehold.co/600x600?text=Creator"
                       }
                       alt={creator.name || "Creator"}
-                      className="h-64 w-full rounded-[1.4rem] bg-[#f4f1eb] object-cover"
+                      className="h-52 w-full rounded-[1.4rem] bg-[#f4f1eb] object-cover sm:h-64"
                     />
                   </div>
 
-                  <div className="px-6 pb-6 pt-3">
+                  <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6 sm:pt-3">
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <h3 className="text-2xl font-medium tracking-[-0.03em]">

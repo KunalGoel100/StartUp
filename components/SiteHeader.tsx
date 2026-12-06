@@ -25,8 +25,8 @@ export default function SiteHeader() {
 
   return (
     <nav className="sticky top-0 z-50 border-b border-black/10 bg-[#f8f7f3]/50 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-8">
-        <Link href="/" className="text-xl font-semibold tracking-[-0.04em]">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-5 md:flex md:flex-wrap md:justify-between md:gap-4 md:py-4 lg:px-8">
+        <Link href="/" className="min-w-0 text-lg font-semibold tracking-[-0.04em] sm:text-xl">
           Atelier Folk
         </Link>
 
@@ -34,7 +34,7 @@ export default function SiteHeader() {
           action="/#discover"
           method="get"
           role="search"
-          className="order-3 mt-4 flex w-full items-center gap-2 rounded-full border border-[#dfe3da] bg-white/75 px-4 py-2 backdrop-blur-md md:order-none md:mt-0 md:w-auto md:flex-1"
+          className="col-span-2 row-start-2 flex min-w-0 w-full items-center gap-2 rounded-full border border-[#dfe3da] bg-white/75 px-3 py-2 backdrop-blur-md md:order-none md:col-auto md:row-auto md:w-auto md:flex-1 md:px-4"
         >
           <Search size={17} className="shrink-0 text-[#788171]" />
           <input
@@ -55,25 +55,25 @@ export default function SiteHeader() {
           </button>
         </form>
 
-        <div className="order-2 flex items-center gap-3 md:order-none">
+        <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 md:order-none md:col-auto md:row-auto md:gap-3">
           <Link
             href={isLoggedIn ? "/profile" : "/login"}
-            className="rounded-full border-black/10 bg-white px-5 py-2.5 text-sm font-medium text-[#2f3b31]
+            className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-[#2f3b31]
               transition-all duration-300 ease-out
               hover:-translate-y-0.5 hover:scale-[1.02]
               hover:bg-white hover:shadow-lg hover:shadow-black/20
-              active:scale-[0.98]"
+              active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
           >
             {isLoggedIn ? "My Profile" : "Login"}
           </Link>
 
           <Link
             href="/share-work"
-            className="rounded-full border-black/10 bg-black px-5 py-2.5 text-sm font-medium text-white
+            className="whitespace-nowrap rounded-full border-black/10 bg-black px-3 py-2 text-xs font-medium text-white
               transition-all duration-300 ease-out
               hover:-translate-y-0.5 hover:scale-[1.02]
               hover:bg-black hover:shadow-lg hover:shadow-black/20
-              active:scale-[0.98]"
+              active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
           >
             Share your work
           </Link>

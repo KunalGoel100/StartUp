@@ -101,11 +101,11 @@ export default function EditDressPage() {
       <SiteHeader />
 
       <main className="min-h-screen bg-[#f8f7f3]">
-        <div className="mx-auto max-w-4xl px-5 py-12">
+        <div className="mx-auto max-w-4xl px-4 py-7 sm:px-5 sm:py-12">
 
-          <div className="rounded-[2rem] bg-white p-8 shadow-[0_20px_60px_rgba(42,49,39,0.06)]">
+          <div className="rounded-[1.5rem] bg-white p-5 shadow-[0_20px_60px_rgba(42,49,39,0.06)] sm:rounded-[2rem] sm:p-8">
 
-            <h1 className="text-4xl font-semibold">
+            <h1 className="text-3xl font-semibold sm:text-4xl">
               Edit Dress
             </h1>
 

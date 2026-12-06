@@ -28,7 +28,7 @@ export default function DressCard({ dress, actions }: DressCardProps) {
         <CardImage
           src={image}
           alt={dress.title}
-          className="h-[240px] w-full object-cover"
+          className="h-[min(90vw,420px)] w-full object-cover sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px]"
         />
 
         <div className="p-5">

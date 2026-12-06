@@ -1,2 +1,6 @@
 SupaBase: To have a database
 Password: Kunal_Startup@2000
+
+Render: To deploy website
+Login: pragyan1995money@gmail.com
+Password: Pragyan@1995
