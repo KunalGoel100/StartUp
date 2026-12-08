@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { addCartItem } from "@/lib/cart";
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,6 +29,10 @@ export default function ProductDetail({ product }: { product: any }) {
   const [size, setSize] = useState("");
   const [saved, setSaved] = useState(false);
   const [sent, setSent] = useState(false);
+  const [cartMessage, setCartMessage] = useState("");
+  const [cartMessageIsError, setCartMessageIsError] = useState(false);
+  const [cartNeedsLogin, setCartNeedsLogin] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -103,6 +108,37 @@ export default function ProductDetail({ product }: { product: any }) {
     changeImage(image === 0 ? product.gallery.length - 1 : image - 1);
   const next = () =>
     changeImage(image === product.gallery.length - 1 ? 0 : image + 1);
+
+  const handleAddToCart = async () => {
+    if (!size) {
+      setCartMessage("Choose a size before adding this dress to your cart.");
+      setCartMessageIsError(true);
+      setCartNeedsLogin(false);
+      return;
+    }
+
+    setAddingToCart(true);
+    try {
+      await addCartItem(product.id, size);
+      setCartMessage(`${product.title} · size ${size} added to your cart.`);
+      setCartMessageIsError(false);
+      setCartNeedsLogin(false);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "We couldn't save this item to your cart. Please try again.";
+      setCartMessage(
+        message === "Please login first"
+          ? "Sign in to save items to your account cart."
+          : message
+      );
+      setCartMessageIsError(true);
+      setCartNeedsLogin(message === "Please login first");
+    } finally {
+      setAddingToCart(false);
+    }
+  };
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -280,10 +316,12 @@ export default function ProductDetail({ product }: { product: any }) {
 
             <button
               type="button"
+              onClick={handleAddToCart}
+              disabled={addingToCart}
               className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#dfe3da] bg-white/80 px-2.5 py-3 text-xs font-medium text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm"
             >
               <ShoppingCart size={17} />
-              Add to Cart
+              {addingToCart ? "Adding..." : "Add to Cart"}
             </button>
 
             <button
@@ -308,6 +346,35 @@ export default function ProductDetail({ product }: { product: any }) {
               <ArrowRight size={16} />
             </button>
           </div>
+
+          {cartMessage && (
+            <p
+              role={cartMessageIsError ? "alert" : "status"}
+              className={`mt-3 rounded-xl px-4 py-3 text-sm ${
+                cartMessageIsError
+                  ? "bg-[#fbf1ef] text-[#9a534d]"
+                  : "bg-[#e8eee5] text-[#4f5c4d]"
+              }`}
+            >
+              {cartMessage}
+              {cartNeedsLogin && (
+                <>
+                  {" "}
+                  <Link href="/login" className="font-semibold underline underline-offset-2">
+                    Sign in
+                  </Link>
+                </>
+              )}
+              {!cartMessageIsError && (
+                <>
+                  {" "}
+                  <Link href="/cart" className="font-semibold underline underline-offset-2">
+                    View cart
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
 
           {!size && <p className="mt-2 text-center text-xs">Select a size first.</p>}
 
