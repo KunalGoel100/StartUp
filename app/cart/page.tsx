@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
@@ -16,6 +17,7 @@ import { supabase } from "@/lib/supabase";
 
 type CartDress = {
   id: string;
+  seller_id: string;
   title: string;
   price: number;
   category: string | null;
@@ -30,12 +32,16 @@ const formatPrice = (price: number) =>
   }).format(price);
 
 export default function CartPage() {
+  const router = useRouter();
   const [items, setItems] = useState<CartItem[]>([]);
   const [dresses, setDresses] = useState<CartDress[]>([]);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [orderSubmitted, setOrderSubmitted] = useState(false);
+  const [orderError, setOrderError] = useState("");
 
   const loadCart = useCallback(async () => {
     setLoading(true);
@@ -68,7 +74,7 @@ export default function CartPage() {
       const dressIds = Array.from(new Set(savedItems.map((item) => item.dressId)));
       const { data, error: dressError } = await supabase
         .from("dresses")
-        .select("id, title, price, category, dress_images(image_url)")
+        .select("id, seller_id, title, price, category, dress_images(image_url)")
         .in("id", dressIds);
 
       if (dressError) throw new Error(dressError.message);
@@ -103,6 +109,71 @@ export default function CartPage() {
     return dress ? sum + Number(dress.price) * item.quantity : sum;
   }, 0);
 
+  async function placeOrder() {
+    if (isPlacingOrder || orderSubmitted || items.length === 0) return;
+
+    setIsPlacingOrder(true);
+    setOrderError("");
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw new Error(userError.message);
+      if (!user) {
+        setIsLoggedIn(false);
+        throw new Error("Please sign in before placing an order.");
+      }
+
+      const orderRows = items.map((item) => {
+        const dress = dressesById.get(item.dressId);
+        if (!dress) {
+          throw new Error(
+            "Remove unavailable dresses from your bag before placing the order."
+          );
+        }
+
+        return {
+          buyer_id: user.id,
+          seller_id: dress.seller_id,
+          dress_id: item.dressId,
+          size: item.size,
+          quantity: item.quantity,
+        };
+      });
+
+      const { error: insertError } = await supabase
+        .from("orders")
+        .insert(orderRows);
+
+      if (insertError) throw new Error(insertError.message);
+
+      setOrderSubmitted(true);
+
+      try {
+        await clearSupabaseCart();
+      } catch (clearError) {
+        setOrderError(
+          `Your order was submitted, but we couldn't clear your bag${
+            clearError instanceof Error ? `: ${clearError.message}` : "."
+          } Check My Orders before trying again.`
+        );
+        return;
+      }
+
+      router.push("/orders?placed=1");
+    } catch (placeOrderError) {
+      setOrderError(
+        placeOrderError instanceof Error
+          ? placeOrderError.message
+          : "We couldn't place your order. Please try again."
+      );
+    } finally {
+      setIsPlacingOrder(false);
+    }
+  }
   async function runCartUpdate(update: () => Promise<void>) {
     setIsUpdating(true);
     setError("");
@@ -287,7 +358,7 @@ export default function CartPage() {
                                   <button
                                     type="button"
                                     aria-label={`Decrease quantity of ${dress.title}`}
-                                    disabled={item.quantity <= 1}
+                                    disabled={item.quantity <= 1 || isUpdating || isPlacingOrder}
                                     onClick={() => void changeQuantity(item, -1)}
                                     aria-busy={isUpdating}
                                     className="rounded-l-full p-2 text-[#596356] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
@@ -300,7 +371,7 @@ export default function CartPage() {
                                   <button
                                     type="button"
                                     aria-label={`Increase quantity of ${dress.title}`}
-                                    disabled={isUpdating}
+                                    disabled={isUpdating || isPlacingOrder}
                                     onClick={() => void changeQuantity(item, 1)}
                                     className="rounded-r-full p-2 text-[#596356] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
                                   >
@@ -309,7 +380,7 @@ export default function CartPage() {
                                 </div>
                                 <button
                                   type="button"
-                                  disabled={isUpdating}
+                                  disabled={isUpdating || isPlacingOrder}
                                   onClick={() => void removeItem(item)}
                                   className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-[#8b625c] transition hover:bg-[#fbf1ef] hover:text-[#9a534d] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
@@ -331,7 +402,7 @@ export default function CartPage() {
                             </div>
                             <button
                               type="button"
-                              disabled={isUpdating}
+                              disabled={isUpdating || isPlacingOrder}
                               onClick={() => void removeItem(item)}
                               className="shrink-0 rounded-full border border-[#dfe3da] px-4 py-2 text-sm font-medium text-[#596356] transition hover:bg-[#f8f7f3] disabled:cursor-not-allowed disabled:opacity-50"
                             >
@@ -366,16 +437,39 @@ export default function CartPage() {
                 </div>
 
                 <div className="mt-4 rounded-2xl bg-[#f8f7f3] p-4 text-xs leading-5 text-[#71786e]">
-                  Checkout is not available yet. This page does not place an
-                  order or charge you.
+                  Place an order request for the seller. Payment is not
+                  collected through this page.
                 </div>
+
+                {orderError && (
+                  <p
+                    role="alert"
+                    className="mt-4 rounded-xl bg-[#fbf1ef] px-4 py-3 text-sm leading-5 text-[#9a534d]"
+                  >
+                    {orderError}
+                  </p>
+                )}
+
+                {orderSubmitted && (
+                  <Link
+                    href="/orders"
+                    className="mt-4 inline-flex text-sm font-semibold text-[#465043] underline underline-offset-2"
+                  >
+                    View My Orders
+                  </Link>
+                )}
 
                 <button
                   type="button"
-                  disabled
-                  className="mt-5 w-full cursor-not-allowed rounded-full bg-[#a5aa9f] px-5 py-3 text-sm font-medium text-white"
+                  onClick={() => void placeOrder()}
+                  disabled={isPlacingOrder || orderSubmitted || isUpdating || items.some((item) => !dressesById.has(item.dressId))}
+                  className="mt-5 w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#3b493c] disabled:cursor-not-allowed disabled:bg-[#a5aa9f]"
                 >
-                  Checkout coming soon
+                  {isPlacingOrder
+                    ? "Placing order..."
+                    : orderSubmitted
+                      ? "Order submitted"
+                      : "Place order"}
                 </button>
               </aside>
             )}

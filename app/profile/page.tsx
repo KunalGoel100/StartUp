@@ -327,6 +327,20 @@ export default function ProfilePage() {
                   {isOwner && (
                     <div className="flex flex-wrap gap-2">
                       <Link
+                        href="/orders"
+                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                      >
+                        My Orders
+                      </Link>
+                      {dressCount > 0 && (
+                        <Link
+                          href="/seller-orders"
+                          className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                        >
+                          Seller Orders
+                        </Link>
+                      )}
+                      <Link
                         href="/profile/edit"
                         className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
                       >
