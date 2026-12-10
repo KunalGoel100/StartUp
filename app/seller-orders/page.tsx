@@ -7,11 +7,12 @@ import SiteHeader from "@/components/SiteHeader";
 import { supabase } from "@/lib/supabase";
 
 type SellerOrder = {
-  id?: string;
+  id: string;
   dress_id: string;
   size: string;
   quantity: number;
   created_at: string;
+  status: string | null;
   dresses: { title: string } | { title: string }[] | null;
   profiles:
     | { name: string | null }
@@ -33,6 +34,8 @@ export default function SellerOrdersPage() {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [decliningOrderId, setDecliningOrderId] = useState<string | null>(null);
+  const [declineError, setDeclineError] = useState("");
 
   useEffect(() => {
     void loadOrders();
@@ -79,6 +82,44 @@ export default function SellerOrdersPage() {
     }
   }
 
+  async function declineOrder(order: SellerOrder) {
+    if (order.status === "cancelled" || decliningOrderId) return;
+    if (!window.confirm("Decline this order? The buyer will see it as cancelled.")) {
+      return;
+    }
+
+    setDecliningOrderId(order.id);
+    setDeclineError("");
+
+    try {
+      const { data, error: declineRpcError } = await supabase.rpc(
+        "decline_order",
+        { p_order_id: order.id }
+      );
+
+      if (declineRpcError) throw new Error(declineRpcError.message);
+      if (!data) {
+        throw new Error("This order was already updated or is no longer available.");
+      }
+
+      setOrders((current) =>
+        current.map((currentOrder) =>
+          currentOrder.id === order.id
+            ? { ...currentOrder, status: "cancelled" }
+            : currentOrder
+        )
+      );
+    } catch (declineOrderError) {
+      setDeclineError(
+        declineOrderError instanceof Error
+          ? declineOrderError.message
+          : "We couldn't decline this order. Please try again."
+      );
+    } finally {
+      setDecliningOrderId(null);
+    }
+  }
+
   return (
     <>
       <SiteHeader />
@@ -116,6 +157,14 @@ export default function SellerOrdersPage() {
           </div>
 
           <section aria-label="Orders for your dresses" className="mt-7 space-y-4">
+            {declineError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-[#e6c9c4] bg-white px-4 py-3 text-sm text-[#9a534d]"
+              >
+                {declineError}
+              </p>
+            )}
             {loading ? (
               <div className="rounded-[1.5rem] bg-white p-8 text-center text-sm text-[#71786e] shadow-sm">
                 Loading seller orders...
@@ -169,14 +218,20 @@ export default function SellerOrdersPage() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#899083]">
-                          New order request
+                          Order request
                         </p>
                         <h2 className="mt-1 text-lg font-medium text-[#2f3a2f]">
                           {dress?.title || "Dress no longer available"}
                         </h2>
                       </div>
-                      <span className="rounded-full bg-[#f4f7f1] px-3 py-1.5 text-xs font-medium text-[#596f55]">
-                        Submitted
+                      <span
+                        className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                          order.status === "cancelled"
+                            ? "bg-[#fbf1ef] text-[#9a534d]"
+                            : "bg-[#f4f7f1] text-[#596f55]"
+                        }`}
+                      >
+                        {order.status === "cancelled" ? "Declined" : "Pending"}
                       </span>
                     </div>
                     <div className="mt-4 grid gap-2 border-t border-black/5 pt-4 text-sm text-[#71786e] sm:grid-cols-2">
@@ -201,6 +256,20 @@ export default function SellerOrdersPage() {
                         </span>
                       </p>
                     </div>
+                    {order.status !== "cancelled" && (
+                      <div className="mt-5 border-t border-black/5 pt-4">
+                        <button
+                          type="button"
+                          disabled={decliningOrderId !== null}
+                          onClick={() => void declineOrder(order)}
+                          className="rounded-full border border-[#e6c9c4] px-4 py-2 text-sm font-medium text-[#9a534d] transition hover:bg-[#fbf1ef] disabled:cursor-wait disabled:opacity-60"
+                        >
+                          {decliningOrderId === order.id
+                            ? "Declining..."
+                            : "Decline order"}
+                        </button>
+                      </div>
+                    )}
                   </article>
                 );
               })

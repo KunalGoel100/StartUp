@@ -25,7 +25,9 @@ export default function CollectionPage() {
       .select(`
         *,
         dress_images (
-          image_url
+          image_url,
+          is_cover,
+          display_order
         )
       `)
       .eq("id", id)
@@ -82,9 +84,16 @@ export default function CollectionPage() {
       city: seller?.city || "India",
 
       gallery:
-        dress.dress_images?.map((img: any) => ({
-          image_url: img.image_url,
-        })) || [],
+        dress.dress_images
+          ?.slice()
+          .sort(
+            (first: any, second: any) =>
+              Number(Boolean(second.is_cover)) - Number(Boolean(first.is_cover)) ||
+              Number(first.display_order || 0) - Number(second.display_order || 0)
+          )
+          .map((img: any) => ({
+            image_url: img.image_url,
+          })) || [],
     });
   }
 

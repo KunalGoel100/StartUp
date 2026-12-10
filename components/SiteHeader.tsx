@@ -88,7 +88,7 @@ export default function SiteHeader() {
           )}
 
           <Link
-            href="/share-work"
+            href={isLoggedIn ? "/share-work" : "/login"}
             className="whitespace-nowrap rounded-full border-black/10 bg-black px-3 py-2 text-xs font-medium text-white
               transition-all duration-300 ease-out
               hover:-translate-y-0.5 hover:scale-[1.02]

@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import DressImageEditor, {
+  DressImageCanvas,
+  exportEditedDressImage,
+  type DressImageDraft,
+} from "@/components/DressImageEditor";
 import { supabase } from "@/lib/supabase";
 
 const initialForm = {
@@ -19,22 +25,81 @@ const initialForm = {
 };
 
 export default function ShareWorkPage() {
+  const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [form, setForm] = useState(initialForm);
-  const [images, setImages] = useState<File[]>([]);
-  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [customSize, setCustomSize] = useState("");
+  const [images, setImages] = useState<DressImageDraft[]>([]);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
-    getUser();
-  }, []);
+    let isMounted = true;
 
-  async function getUser() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    async function checkUser() {
+      try {
+        const {
+          data: { user: authenticatedUser },
+          error,
+        } = await supabase.auth.getUser();
 
-    setUser(user);
+        if (error) throw new Error(error.message);
+        if (!authenticatedUser) {
+          router.replace("/login");
+          return;
+        }
+
+        if (isMounted) setUser(authenticatedUser);
+      } catch (checkError) {
+        if (isMounted) {
+          setAuthError(
+            checkError instanceof Error
+              ? checkError.message
+              : "We couldn't verify your sign-in. Please try again."
+          );
+        }
+      } finally {
+        if (isMounted) setAuthLoading(false);
+      }
+    }
+
+    void checkUser();
+    return () => {
+      isMounted = false;
+    };
+  }, [router]);
+
+  function addSize(value: string) {
+    const size = value.trim();
+    if (!size) return;
+
+    setForm((current) => {
+      const currentSizes = current.sizes
+        .split(",")
+        .map((currentSize) => currentSize.trim())
+        .filter(Boolean);
+
+      if (currentSizes.some((currentSize) => currentSize.toLowerCase() === size.toLowerCase())) {
+        return current;
+      }
+
+      return { ...current, sizes: [...currentSizes, size].join(", ") };
+    });
+    setCustomSize("");
+  }
+
+  function removeSize(sizeToRemove: string) {
+    setForm((current) => ({
+      ...current,
+      sizes: current.sizes
+        .split(",")
+        .map((size) => size.trim())
+        .filter((size) => size && size !== sizeToRemove)
+        .join(", "),
+    }));
   }
 
   const handleInputChange = (
@@ -44,43 +109,32 @@ export default function ShareWorkPage() {
     setForm((current) => ({ ...current, [name]: value }));
   };
 
-  const handleImageUpload = (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
-    const selectedFiles = Array.from(
-      event.target.files || []
-    );
-
-    setImages(selectedFiles);
-
-    const previews = selectedFiles.map((file) =>
-      URL.createObjectURL(file)
-    );
-
-    setPreviewUrls(previews);
-  };
-
   async function uploadImages(dressId: string) {
-    for (const image of images) {
-      const filename = `${Date.now()}-${image.name}`;
+    for (const [displayOrder, image] of images.entries()) {
+      const editedFile = await exportEditedDressImage(image);
+      const extension = editedFile.name.split(".").pop() || "jpg";
+      const filename = `${crypto.randomUUID()}.${extension}`;
 
       const { error } = await supabase.storage
         .from("dress-images")
-        .upload(filename, image);
+        .upload(filename, editedFile);
 
-      if (error) {
-        console.error(error);
-        continue;
-      }
+      if (error) throw new Error(error.message);
 
       const { data } = supabase.storage
         .from("dress-images")
         .getPublicUrl(filename);
 
-      await supabase.from("dress_images").insert({
-        dress_id: dressId,
-        image_url: data.publicUrl,
-      });
+      const { error: imageRecordError } = await supabase
+        .from("dress_images")
+        .insert({
+          dress_id: dressId,
+          image_url: data.publicUrl,
+          is_cover: image.isCover,
+          display_order: displayOrder,
+        });
+
+      if (imageRecordError) throw new Error(imageRecordError.message);
     }
   }
 
@@ -88,52 +142,75 @@ export default function ShareWorkPage() {
     event: FormEvent
   ) => {
     event.preventDefault();
+    setSubmitError("");
+    setIsSubmitting(true);
 
     if (!user) {
-      alert("Please login first");
+      setSubmitError("Please sign in before publishing a dress.");
+      setIsSubmitting(false);
       return;
     }
 
-    const { data, error } = await supabase
-  .from("dresses")
-  .insert({
-    seller_id: user.id,
+    let dressCreated = false;
+    try {
+      const { data, error } = await supabase
+        .from("dresses")
+        .insert({
+          seller_id: user.id,
+          title: form.dressTitle,
+          description: form.description,
+          price: Number(form.price.replace(/[^\d.]/g, "")),
+          category: form.category,
+          material: form.materials,
+          sizes: form.sizes,
+          lead_time: form.leadTime,
+          story: form.story,
+        })
+        .select()
+        .single();
 
-    title: form.dressTitle,
+      if (error) throw new Error(error.message);
+      dressCreated = true;
+      await uploadImages(data.id);
 
-    description: form.description,
-
-    price: Number(form.price),
-
-    category: form.category,
-
-    material: form.materials,
-
-    sizes: form.sizes,
-
-    lead_time: form.leadTime,
-
-    story: form.story,
-  })
-  .select()
-  .single();
-
-    if (error) {
-      console.error(error);
-      alert(error.message);
-      return;
+      setSubmitted(true);
+      setForm(initialForm);
+      setCustomSize("");
+      setImages([]);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? dressCreated
+            ? `The dress was created, but its images couldn't all be saved: ${error.message}`
+            : error.message
+          : "We couldn't publish this dress. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    await uploadImages(data.id);
-
-    setSubmitted(true);
-
-    alert("Dress Added Successfully");
-
-    setForm(initialForm);
-    setImages([]);
-    setPreviewUrls([]);
   };
+
+  const coverImage = images.find((image) => image.isCover);
+
+  if (authLoading || !user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f8f7f3] px-4 text-[#596356]">
+        <div className="max-w-sm text-center">
+          <p role={authError ? "alert" : "status"} className="text-sm leading-6">
+            {authError || (authLoading ? "Checking your sign-in..." : "Please sign in to share your work.")}
+          </p>
+          {!authLoading && (
+            <Link
+              href="/login"
+              className="mt-5 inline-flex rounded-full bg-[#2f3b31] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#202a23]"
+            >
+              Go to login
+            </Link>
+          )}
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
@@ -262,17 +339,68 @@ export default function ShareWorkPage() {
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <div className="block text-sm font-medium text-[#4d544d]">
                 Sizes
-                <input
-                  type="text"
-                  name="sizes"
-                  value={form.sizes}
-                  onChange={handleInputChange}
-                  placeholder="XS, S, M, L, XL"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
-                />
-              </label>
+                <select
+                  value=""
+                  onChange={(event) => addSize(event.target.value)}
+                  aria-label="Choose a standard size"
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10"
+                >
+                  <option value="">Choose a standard size</option>
+                  {["XS", "S", "M", "L", "XL", "XXL", "Free Size"].map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="mt-3 flex gap-2">
+                  <input
+                    type="text"
+                    value={customSize}
+                    onChange={(event) => setCustomSize(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        addSize(customSize);
+                      }
+                    }}
+                    placeholder="Or enter a custom size"
+                    aria-label="Enter a custom size"
+                    className="min-w-0 flex-1 rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196] focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => addSize(customSize)}
+                    disabled={!customSize.trim()}
+                    className="shrink-0 rounded-full border border-[#dfe3da] px-4 py-2 text-sm font-medium text-[#465043] transition hover:bg-[#f4f7f1] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Add
+                  </button>
+                </div>
+
+                {form.sizes && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {form.sizes.split(",").map((size) => size.trim()).filter(Boolean).map((size) => (
+                      <span
+                        key={size}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#eef0ea] px-3 py-1.5 text-xs font-medium text-[#465043]"
+                      >
+                        {size}
+                        <button
+                          type="button"
+                          onClick={() => removeSize(size)}
+                          aria-label={`Remove size ${size}`}
+                          className="text-[#788171] transition hover:text-[#9a534d]"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             <label className="block text-sm font-medium text-[#4d544d]">
@@ -311,34 +439,23 @@ export default function ShareWorkPage() {
               />
             </label>
 
-            <div className="rounded-[1.5rem] border border-dashed border-[#ccd3c7] bg-[#f7f7f4] p-5">
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-3 text-center">
-                <span className="rounded-full bg-white px-4 py-2 text-sm font-medium text-[#2f3b31]">
-                  Upload design images
-                </span>
-                <span className="text-sm text-[#656d64]">Add your mood board or finished dress photos.</span>
-                <input type="file" multiple accept="image/*" onChange={handleImageUpload} className="hidden" />
-              </label>
+            <DressImageEditor images={images} onChange={setImages} />
 
-              {previewUrls.length > 0 && (
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  {previewUrls.map((url, index) => (
-                    <img
-                      key={url}
-                      src={url}
-                      alt={`Preview ${index + 1}`}
-                      className="h-28 w-full rounded-2xl object-cover"
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+            {submitError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-[#e6c9c4] bg-[#fbf1ef] px-4 py-3 text-sm text-[#9a534d]"
+              >
+                {submitError}
+              </p>
+            )}
 
             <button
               type="submit"
-              className="w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#202a23]"
+              disabled={isSubmitting}
+              className="w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#202a23] disabled:cursor-wait disabled:opacity-60"
             >
-              Publish Dress
+              {isSubmitting ? "Publishing dress..." : "Publish Dress"}
             </button>
           </div>
 
@@ -355,21 +472,32 @@ export default function ShareWorkPage() {
 
             <div className="rounded-[2rem] border border-[#dfe3da] bg-white p-6">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">Preview</p>
-              <div className="mt-4 rounded-[1.5rem] bg-[#f4f2ee] p-4">
-                <div className="h-44 rounded-[1.2rem] bg-[linear-gradient(145deg,#d8c0ab,#efe6df)]" />
-                <div className="mt-4">
+              <div className="mt-4 overflow-hidden rounded-[1.75rem] bg-white shadow-[0_18px_55px_rgba(42,49,39,0.06)]">
+                {coverImage?.previewUrl ? (
+                  <DressImageCanvas
+                    draft={coverImage}
+                    ariaLabel="Edited dress card image preview"
+                    className="h-[min(90vw,420px)] w-full object-cover sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px]"
+                  />
+                ) : (
+                  <div className="h-[min(90vw,420px)] w-full bg-[linear-gradient(145deg,#d8c0ab,#efe6df)] sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px]" />
+                )}
+                <div className="p-5">
+                  <p className="text-xs uppercase tracking-[0.15em] text-[#899083]">
+                    {form.category || "Collection category"}
+                  </p>
                   <h3 className="text-xl font-medium tracking-[-0.03em]">
                     {form.dressTitle || "Your dress title"}
                   </h3>
-                  <p className="mt-1 text-sm text-[#6a7169]">
-                    {form.category || "Collection category"}
-                  </p>
-                  <p className="mt-3 text-sm text-[#586156]">
+                  <p className="mt-2 line-clamp-2 text-sm text-[#777d73]">
                     {form.description || "Add a short description about your dress and its feel."}
                   </p>
-                  <p className="mt-4 text-base font-semibold text-[#2f3b31]">
+                  <p className="mt-4 text-sm font-semibold text-[#2f3b31]">
                     {form.price || "₹0"}
                   </p>
+                  <div className="mt-4 border-t border-black/5 pt-3 text-sm font-medium text-[#596356]">
+                    View dress details →
+                  </div>
                 </div>
               </div>
             </div>

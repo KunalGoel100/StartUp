@@ -1,23 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
+import DressImageEditor, {
+  exportEditedDressImage,
+  type DressImageDraft,
+} from "@/components/DressImageEditor";
+
+type DressImageRecord = {
+  id: string | number;
+  image_url: string;
+  is_cover: boolean | null;
+  display_order: number | null;
+};
+
+const defaultImageSettings = {
+  zoom: 1,
+  rotation: 0,
+  horizontal: 0,
+  vertical: 0,
+  filter: "original" as const,
+};
+
+function getStoragePath(imageUrl: string) {
+  const marker = "/storage/v1/object/public/dress-images/";
+  const markerIndex = imageUrl.indexOf(marker);
+  if (markerIndex < 0) return undefined;
+  return decodeURIComponent(imageUrl.slice(markerIndex + marker.length));
+}
 
 export default function EditDressPage() {
   const params = useParams();
   const router = useRouter();
-
   const id = params.id as string;
+  const ownedImageUrls = useRef(new Set<string>());
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [imageWarning, setImageWarning] = useState("");
+  const [images, setImages] = useState<DressImageDraft[]>([]);
+  const [originalImageIds, setOriginalImageIds] = useState<string[]>([]);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-
   const [category, setCategory] = useState("");
   const [material, setMaterial] = useState("");
   const [sizes, setSizes] = useState("");
@@ -25,73 +54,310 @@ export default function EditDressPage() {
   const [story, setStory] = useState("");
 
   useEffect(() => {
-    if (id) {
-      loadDress();
-    }
+    if (id) void loadDress();
   }, [id]);
 
-  async function loadDress() {
-    const { data, error } = await supabase
-      .from("dresses")
-      .select("*")
-      .eq("id", id)
-      .single();
+  useEffect(() => {
+    const activeUrls = new Set(images.map((image) => image.previewUrl));
+    ownedImageUrls.current.forEach((url) => {
+      if (!activeUrls.has(url)) {
+        URL.revokeObjectURL(url);
+        ownedImageUrls.current.delete(url);
+      }
+    });
+  }, [images]);
 
-    if (error) {
-      alert(error.message);
-      return;
+  useEffect(
+    () => () => {
+      ownedImageUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      ownedImageUrls.current.clear();
+    },
+    []
+  );
+
+  async function loadDress() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw new Error(userError.message);
+      if (!user) {
+        router.replace("/login");
+        return;
+      }
+
+      const { data: dress, error: dressError } = await supabase
+        .from("dresses")
+        .select("*")
+        .eq("id", id)
+        .eq("seller_id", user.id)
+        .single();
+
+      if (dressError) throw new Error(dressError.message);
+
+      setTitle(dress.title || "");
+      setDescription(dress.description || "");
+      setPrice(dress.price?.toString() || "");
+      setCategory(dress.category || "");
+      setMaterial(dress.material || "");
+      setSizes(dress.sizes || "");
+      setLeadTime(dress.lead_time || "");
+      setStory(dress.story || "");
+
+      const { data: imageRecords, error: imagesError } = await supabase
+        .from("dress_images")
+        .select("id, image_url, is_cover, display_order")
+        .eq("dress_id", id)
+        .order("display_order", { ascending: true });
+
+      if (imagesError) throw new Error(imagesError.message);
+
+      const loadedImages: DressImageDraft[] = [];
+      for (const [index, record] of ((imageRecords || []) as DressImageRecord[]).entries()) {
+        const response = await fetch(record.image_url);
+        if (!response.ok) {
+          throw new Error(`Couldn't load dress photo ${index + 1} for editing.`);
+        }
+
+        const blob = await response.blob();
+        const fileType = blob.type || "image/jpeg";
+        const file = new File([blob], `dress-image-${record.id}`, {
+          type: fileType,
+        });
+        const previewUrl = URL.createObjectURL(file);
+        ownedImageUrls.current.add(previewUrl);
+        loadedImages.push({
+          id: String(record.id),
+          recordId: String(record.id),
+          recordUrl: record.image_url,
+          storagePath: getStoragePath(record.image_url),
+          file,
+          previewUrl,
+          isCover: Boolean(record.is_cover),
+          settings: { ...defaultImageSettings },
+        });
+      }
+
+      if (loadedImages.length && !loadedImages.some((image) => image.isCover)) {
+        loadedImages[0].isCover = true;
+      }
+
+      setImages(loadedImages);
+      setOriginalImageIds(
+        loadedImages.flatMap((image) => (image.recordId ? [image.recordId] : []))
+      );
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "We couldn't load this dress for editing."
+      );
+      setImages([]);
+      setOriginalImageIds([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function uploadImage(image: DressImageDraft) {
+    const editedFile = await exportEditedDressImage(image);
+    const extension = editedFile.name.split(".").pop() || "jpg";
+    const storagePath = `${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage
+      .from("dress-images")
+      .upload(storagePath, editedFile);
+
+    if (uploadError) throw new Error(uploadError.message);
+
+    const { data } = supabase.storage
+      .from("dress-images")
+      .getPublicUrl(storagePath);
+
+    return { imageUrl: data.publicUrl, storagePath };
+  }
+
+  async function removeStoredImage(storagePath?: string) {
+    if (!storagePath) return;
+    const { error: removeError } = await supabase.storage
+      .from("dress-images")
+      .remove([storagePath]);
+
+    if (removeError) {
+      setImageWarning(
+        "The listing was updated, but an unused original image couldn't be removed from storage."
+      );
+    }
+  }
+
+  async function saveImages() {
+    const currentRecordIds = new Set(
+      images.flatMap((image) => (image.recordId ? [image.recordId] : []))
+    );
+    const deletedImages = originalImageIds.filter(
+      (recordId) => !currentRecordIds.has(recordId)
+    );
+
+    for (const recordId of deletedImages) {
+      const originalImage = await supabase
+        .from("dress_images")
+        .select("image_url")
+        .eq("dress_id", id)
+        .eq("id", recordId)
+        .maybeSingle();
+
+      if (originalImage.error) throw new Error(originalImage.error.message);
+
+      const { error: deleteError } = await supabase
+        .from("dress_images")
+        .delete()
+        .eq("dress_id", id)
+        .eq("id", recordId);
+
+      if (deleteError) throw new Error(deleteError.message);
+      setOriginalImageIds((current) =>
+        current.filter((currentId) => currentId !== recordId)
+      );
+      if (originalImage.data?.image_url) {
+        await removeStoredImage(getStoragePath(originalImage.data.image_url));
+      }
     }
 
-    setTitle(data.title || "");
-    setDescription(data.description || "");
-    setPrice(data.price?.toString() || "");
+    const { error: clearCoverError } = await supabase
+      .from("dress_images")
+      .update({ is_cover: false })
+      .eq("dress_id", id);
 
-    setCategory(data.category || "");
-    setMaterial(data.material || "");
-    setSizes(data.sizes || "");
-    setLeadTime(data.lead_time || "");
-    setStory(data.story || "");
+    if (clearCoverError) throw new Error(clearCoverError.message);
 
-    setLoading(false);
+    for (const [displayOrder, image] of images.entries()) {
+      let imageUrl = image.recordUrl;
+      let newStoragePath: string | undefined;
+
+      if (!image.recordId || image.modified) {
+        const uploaded = await uploadImage(image);
+        imageUrl = uploaded.imageUrl;
+        newStoragePath = uploaded.storagePath;
+      }
+
+      if (image.recordId) {
+        const { error: updateError } = await supabase
+          .from("dress_images")
+          .update({
+            image_url: imageUrl,
+            is_cover: image.isCover,
+            display_order: displayOrder,
+          })
+          .eq("dress_id", id)
+          .eq("id", image.recordId);
+
+        if (updateError) {
+          if (newStoragePath) await removeStoredImage(newStoragePath);
+          throw new Error(updateError.message);
+        }
+        if (image.modified) await removeStoredImage(image.storagePath);
+        setImages((current) =>
+          current.map((currentImage) =>
+            currentImage.id === image.id
+              ? {
+                  ...currentImage,
+                  recordUrl: imageUrl,
+                  storagePath: newStoragePath || image.storagePath,
+                  modified: false,
+                }
+              : currentImage
+          )
+        );
+      } else {
+        const { data: insertedImage, error: insertError } = await supabase
+          .from("dress_images")
+          .insert({
+            dress_id: id,
+            image_url: imageUrl,
+            is_cover: image.isCover,
+            display_order: displayOrder,
+          })
+          .select("id")
+          .single();
+
+        if (insertError) {
+          if (newStoragePath) await removeStoredImage(newStoragePath);
+          throw new Error(insertError.message);
+        }
+        const recordId = String(insertedImage.id);
+        setImages((current) =>
+          current.map((currentImage) =>
+            currentImage.id === image.id
+              ? {
+                  ...currentImage,
+                  recordId,
+                  recordUrl: imageUrl,
+                  storagePath: newStoragePath,
+                  modified: false,
+                }
+              : currentImage
+          )
+        );
+        setOriginalImageIds((current) => [...current, recordId]);
+      }
+    }
   }
 
   async function updateDress() {
     setSaving(true);
+    setError("");
+    setImageWarning("");
 
-    const { error } = await supabase
-      .from("dresses")
-      .update({
-        title,
-        description,
-        price: Number(price),
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-        category,
-        material,
-        sizes,
-        lead_time: leadTime,
-        story,
-      })
-      .eq("id", id);
+      if (userError) throw new Error(userError.message);
+      if (!user) {
+        router.replace("/login");
+        return;
+      }
 
-    setSaving(false);
+      const { error: updateError } = await supabase
+        .from("dresses")
+        .update({
+          title,
+          description,
+          price: Number(price),
+          category,
+          material,
+          sizes,
+          lead_time: leadTime,
+          story,
+        })
+        .eq("id", id)
+        .eq("seller_id", user.id);
 
-    if (error) {
-      alert(error.message);
-      return;
+      if (updateError) throw new Error(updateError.message);
+      await saveImages();
+      router.push("/profile");
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "We couldn't save your changes. Please try again."
+      );
+    } finally {
+      setSaving(false);
     }
-
-    alert("Dress updated successfully");
-
-    router.push("/profile");
   }
 
   if (loading) {
     return (
       <>
         <SiteHeader />
-        <div className="p-10 text-center">
-          Loading dress...
-        </div>
+        <div className="p-10 text-center">Loading dress...</div>
       </>
     );
   }
@@ -99,142 +365,128 @@ export default function EditDressPage() {
   return (
     <>
       <SiteHeader />
-
       <main className="min-h-screen bg-[#f8f7f3]">
         <div className="mx-auto max-w-4xl px-4 py-7 sm:px-5 sm:py-12">
-
           <div className="rounded-[1.5rem] bg-white p-5 shadow-[0_20px_60px_rgba(42,49,39,0.06)] sm:rounded-[2rem] sm:p-8">
-
-            <h1 className="text-3xl font-semibold sm:text-4xl">
-              Edit Dress
-            </h1>
-
+            <h1 className="text-3xl font-semibold sm:text-4xl">Edit Dress</h1>
             <p className="mt-2 text-[#6c736a]">
-              Update your dress information.
+              Update your dress information and photos.
             </p>
 
             <div className="mt-8 space-y-5">
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Dress Title
-                </label>
-
+              <label className="block text-sm font-medium">
+                Dress Title
                 <input
                   type="text"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  onChange={(event) => setTitle(event.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Category
-                </label>
-
+              <label className="block text-sm font-medium">
+                Category
                 <input
                   type="text"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  onChange={(event) => setCategory(event.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Price
-                </label>
-
+              <label className="block text-sm font-medium">
+                Price
                 <input
                   type="number"
                   value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  onChange={(event) => setPrice(event.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Material
-                </label>
-
+              <label className="block text-sm font-medium">
+                Material
                 <input
                   type="text"
                   value={material}
-                  onChange={(e) => setMaterial(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  onChange={(event) => setMaterial(event.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Sizes
-                </label>
-
+              <label className="block text-sm font-medium">
+                Sizes
                 <input
                   type="text"
                   value={sizes}
-                  onChange={(e) => setSizes(e.target.value)}
+                  onChange={(event) => setSizes(event.target.value)}
                   placeholder="XS,S,M,L,XL"
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Lead Time
-                </label>
-
+              <label className="block text-sm font-medium">
+                Lead Time
                 <input
                   type="text"
                   value={leadTime}
-                  onChange={(e) => setLeadTime(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  onChange={(event) => setLeadTime(event.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Description
-                </label>
-
+              <label className="block text-sm font-medium">
+                Description
                 <textarea
                   rows={4}
                   value={description}
-                  onChange={(e) =>
-                    setDescription(e.target.value)
-                  }
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  onChange={(event) => setDescription(event.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Story
-                </label>
-
+              <label className="block text-sm font-medium">
+                Story
                 <textarea
                   rows={5}
                   value={story}
-                  onChange={(e) => setStory(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  onChange={(event) => setStory(event.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
                 />
-              </div>
+              </label>
+
+              <fieldset
+                disabled={saving}
+                aria-busy={saving}
+                className="min-w-0 border-0 p-0 disabled:pointer-events-none disabled:opacity-60"
+              >
+                <DressImageEditor images={images} onChange={setImages} />
+              </fieldset>
+
+              {imageWarning && (
+                <p role="status" className="text-sm text-[#9a6f42]">
+                  {imageWarning}
+                </p>
+              )}
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-[#e6c9c4] bg-[#fbf1ef] px-4 py-3 text-sm text-[#9a534d]"
+                >
+                  {error}
+                </p>
+              )}
 
               <button
-                onClick={updateDress}
+                type="button"
+                onClick={() => void updateDress()}
                 disabled={saving}
-                className="w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white"
+                className="w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#263129] disabled:cursor-wait disabled:opacity-60"
               >
-                {saving
-                  ? "Saving Changes..."
-                  : "Update Dress"}
+                {saving ? "Saving changes..." : "Save Dress"}
               </button>
-
             </div>
           </div>
-
         </div>
       </main>
     </>

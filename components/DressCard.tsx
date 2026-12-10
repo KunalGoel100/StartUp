@@ -13,13 +13,17 @@ type DressCardProps = {
     category?: string | null;
     dress_images?: {
       image_url: string;
+      is_cover?: boolean | null;
     }[];
   };
 };
 
 export default function DressCard({ dress, actions }: DressCardProps) {
+  const coverImage =
+    dress.dress_images?.find((image) => image.is_cover) ||
+    dress.dress_images?.[0];
   const image =
-    dress.dress_images?.[0]?.image_url ||
+    coverImage?.image_url ||
     "https://placehold.co/600x800?text=No+Image";
 
   return (

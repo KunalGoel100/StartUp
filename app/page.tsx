@@ -38,7 +38,9 @@ export default function Home() {
         `
         *,
         dress_images (
-          image_url
+          image_url,
+          is_cover,
+          display_order
         )
       `
       )

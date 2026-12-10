@@ -21,7 +21,11 @@ type Dress = {
   description?: string | null;
   price: number;
   category?: string;
-  dress_images?: { image_url: string }[];
+  dress_images?: {
+    image_url: string;
+    is_cover?: boolean | null;
+    display_order?: number | null;
+  }[];
 };
 
 type Review = {
@@ -72,7 +76,7 @@ export default function ProfilePage() {
       supabase.from("dresses").select("*", { count: "exact", head: true }).eq("seller_id", profileId),
       supabase
         .from("dresses")
-        .select("*, dress_images(image_url)")
+        .select("*, dress_images(image_url, is_cover, display_order)")
         .eq("seller_id", profileId)
         .order("created_at", { ascending: false }),
       supabase

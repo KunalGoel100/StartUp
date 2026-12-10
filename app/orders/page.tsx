@@ -13,6 +13,7 @@ type Order = {
   size: string;
   quantity: number;
   created_at: string;
+  status: string | null;
   dresses: { title: string } | { title: string }[] | null;
 };
 
@@ -213,8 +214,14 @@ export default function OrdersPage() {
                           {dress?.title || "Dress no longer available"}
                         </h2>
                       </div>
-                      <span className="rounded-full bg-[#f4f7f1] px-3 py-1.5 text-xs font-medium text-[#596f55]">
-                        Submitted
+                      <span
+                        className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                          order.status === "cancelled"
+                            ? "bg-[#fbf1ef] text-[#9a534d]"
+                            : "bg-[#f4f7f1] text-[#596f55]"
+                        }`}
+                      >
+                        {order.status === "cancelled" ? "Cancelled" : "Pending"}
                       </span>
                     </div>
                     <div className="mt-4 grid gap-2 border-t border-black/5 pt-4 text-sm text-[#71786e] sm:grid-cols-2">
@@ -223,8 +230,16 @@ export default function OrdersPage() {
                       <p>Quantity: <span className="font-medium text-[#465043]">{order.quantity}</span></p>
                       <p>Placed: <span className="font-medium text-[#465043]">{formatDate(order.created_at)}</span></p>
                     </div>
-                    <p className="mt-4 text-xs leading-5 text-[#858b80]">
-                      This is an order request. No payment has been collected through Atelier Folk.
+                    <p
+                      className={`mt-4 text-xs leading-5 ${
+                        order.status === "cancelled"
+                          ? "text-[#9a534d]"
+                          : "text-[#858b80]"
+                      }`}
+                    >
+                      {order.status === "cancelled"
+                        ? "The seller declined this request. This order has been cancelled."
+                        : "This is an order request. No payment has been collected through Atelier Folk."}
                     </p>
                   </article>
                 );

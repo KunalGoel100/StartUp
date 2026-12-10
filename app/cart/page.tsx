@@ -3,8 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
+import DressCard from "@/components/DressCard";
 import {
   CART_UPDATED_EVENT,
   type CartItem,
@@ -21,7 +30,24 @@ type CartDress = {
   title: string;
   price: number;
   category: string | null;
-  dress_images: { image_url: string }[];
+  dress_images: {
+    image_url: string;
+    is_cover?: boolean | null;
+    display_order?: number | null;
+  }[];
+};
+
+type RecommendedDress = {
+  id: string;
+  title: string;
+  description: string | null;
+  price: number;
+  category: string | null;
+  dress_images: {
+    image_url: string;
+    is_cover?: boolean | null;
+    display_order?: number | null;
+  }[];
 };
 
 const formatPrice = (price: number) =>
@@ -35,6 +61,9 @@ export default function CartPage() {
   const router = useRouter();
   const [items, setItems] = useState<CartItem[]>([]);
   const [dresses, setDresses] = useState<CartDress[]>([]);
+  const [availableDresses, setAvailableDresses] = useState<RecommendedDress[]>([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(true);
+  const [recommendationsError, setRecommendationsError] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,7 +103,7 @@ export default function CartPage() {
       const dressIds = Array.from(new Set(savedItems.map((item) => item.dressId)));
       const { data, error: dressError } = await supabase
         .from("dresses")
-        .select("id, seller_id, title, price, category, dress_images(image_url)")
+        .select("id, seller_id, title, price, category, dress_images(image_url, is_cover, display_order)")
         .in("id", dressIds);
 
       if (dressError) throw new Error(dressError.message);
@@ -99,10 +128,53 @@ export default function CartPage() {
     };
   }, [loadCart]);
 
+  useEffect(() => {
+    async function loadRecommendations() {
+      setRecommendationsLoading(true);
+      setRecommendationsError("");
+
+      try {
+        const { data, error: recommendationQueryError } = await supabase
+          .from("dresses")
+          .select("id, title, description, price, category, dress_images(image_url, is_cover, display_order)")
+          .order("created_at", { ascending: false })
+          .limit(32);
+
+        if (recommendationQueryError) throw new Error(recommendationQueryError.message);
+        setAvailableDresses((data || []) as RecommendedDress[]);
+      } catch (recommendationError) {
+        setRecommendationsError(
+          recommendationError instanceof Error
+            ? recommendationError.message
+            : "Recommended dresses couldn't be loaded right now."
+        );
+      } finally {
+        setRecommendationsLoading(false);
+      }
+    }
+
+    void loadRecommendations();
+  }, []);
+
   const dressesById = useMemo(
     () => new Map(dresses.map((dress) => [dress.id, dress])),
     [dresses]
   );
+  const recommendedDresses = useMemo(() => {
+    const cartDressIds = new Set(items.map((item) => item.dressId));
+    const cartCategories = new Set(
+      dresses.map((dress) => dress.category).filter(Boolean)
+    );
+
+    return availableDresses
+      .filter((dress) => !cartDressIds.has(dress.id))
+      .sort(
+        (first, second) =>
+          Number(cartCategories.has(second.category)) -
+          Number(cartCategories.has(first.category))
+      )
+      .slice(0, 8);
+  }, [availableDresses, dresses, items]);
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => {
     const dress = dressesById.get(item.dressId);
@@ -324,7 +396,8 @@ export default function CartPage() {
                             >
                               <img
                                 src={
-                                  dress.dress_images?.[0]?.image_url ||
+                                  (dress.dress_images?.find((image) => image.is_cover) ||
+                                    dress.dress_images?.[0])?.image_url ||
                                   "https://placehold.co/300x400?text=Dress"
                                 }
                                 alt={dress.title}
@@ -474,6 +547,44 @@ export default function CartPage() {
               </aside>
             )}
           </div>
+
+          <section aria-labelledby="recommended-heading" className="mt-14 sm:mt-20">
+            <div className="flex items-center gap-2 text-[#788171]">
+              <Sparkles size={16} />
+              <p className="text-xs font-semibold uppercase tracking-[0.18em]">
+                Picked for you
+              </p>
+            </div>
+            <h2
+              id="recommended-heading"
+              className="mt-2 text-2xl font-medium tracking-[-0.04em] sm:text-3xl"
+            >
+              You might also like
+            </h2>
+            <p className="mt-2 text-sm text-[#71786e]">
+              Discover more handmade pieces from our creators.
+            </p>
+
+            {recommendationsError ? (
+              <p role="status" className="mt-6 text-sm text-[#9a534d]">
+                {recommendationsError}
+              </p>
+            ) : recommendationsLoading ? (
+              <p className="mt-6 text-sm text-[#71786e]">
+                Finding lovely pieces for you...
+              </p>
+            ) : recommendedDresses.length === 0 ? (
+              <p className="mt-6 text-sm text-[#71786e]">
+                No other dresses to recommend just yet.
+              </p>
+            ) : (
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {recommendedDresses.map((dress) => (
+                  <DressCard key={dress.id} dress={dress} />
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </main>
     </>
