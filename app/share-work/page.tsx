@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import DressImageEditor, { type DressImageDraft } from "@/components/DressImageEditor";
+import { getDressCategories, type DressCategory } from "@/lib/categories";
 import { supabase } from "@/lib/supabase";
 
 const initialForm = {
@@ -31,6 +32,33 @@ export default function ShareWorkPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
+  const [categories, setCategories] = useState<DressCategory[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getDressCategories()
+      .then((loadedCategories) => {
+        if (isMounted) setCategories(loadedCategories);
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+        if (isMounted) {
+          setCategoriesError(
+            "We couldn't load categories. Please try again later."
+          );
+        }
+      })
+      .finally(() => {
+        if (isMounted) setCategoriesLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -312,14 +340,35 @@ export default function ShareWorkPage() {
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-sm font-medium text-[#4d544d]">
                 Category
-                <input
-                  type="text"
+                <select
                   name="category"
                   value={form.category}
-                  onChange={handleInputChange}
-                  placeholder="Natural forms"
+                  required
+                  disabled={categoriesLoading || categories.length === 0}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      category: event.target.value,
+                    }))
+                  }
                   className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
-                />
+                >
+                  <option value="" disabled>
+                    {categoriesLoading
+                      ? "Loading categories..."
+                      : "Select a category"}
+                  </option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.name}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+                {categoriesError && (
+                  <span role="alert" className="mt-1 block text-xs text-[#9a534d]">
+                    {categoriesError}
+                  </span>
+                )}
               </label>
 
               <label className="block text-sm font-medium text-[#4d544d]">

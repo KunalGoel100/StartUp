@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import SiteHeader from "@/components/SiteHeader";
 import DressVisual from "@/components/DressVisual";
@@ -19,15 +20,23 @@ type CreatorProfile = {
   profile_image: string | null;
 };
 
-export default function Home() {
+function normalizeSearchText(value: unknown) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function HomeContent() {
+  const searchParams = useSearchParams();
   const [dresses, setDresses] = useState<any[]>([]);
   const [creators, setCreators] = useState<CreatorProfile[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
   const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setSearchQuery(new URLSearchParams(window.location.search).get("search") || "");
     loadDresses();
   }, []);
 
@@ -73,26 +82,57 @@ export default function Home() {
 
     setCreators(profiles || []);
 
-    const creatorNames = new Map<string, string>();
+    const creatorsById = new Map<string, CreatorProfile>();
     profiles?.forEach((profile) => {
-      creatorNames.set(profile.id, profile.name || "");
+      creatorsById.set(profile.id, profile);
     });
 
     setDresses(
-      (data || []).map((dress: any) => ({
-        ...dress,
-        creatorName: creatorNames.get(dress.seller_id) || "",
-      }))
+      (data || []).map((dress: any) => {
+        const creator = creatorsById.get(dress.seller_id);
+        const searchableFields = [
+          dress.title,
+          dress.category || "Handmade Dresses",
+          dress.description,
+          dress.story,
+          dress.material,
+          dress.sizes,
+          dress.lead_time,
+          dress.price,
+          creator?.name,
+          creator?.city,
+          creator?.bio,
+        ];
+
+        return {
+          ...dress,
+          creatorName: creator?.name || "",
+          creatorCity: creator?.city || "",
+          creatorBio: creator?.bio || "",
+          searchText: normalizeSearchText(searchableFields.join(" ")),
+        };
+      })
     );
     setLoading(false);
   }
 
-  const normalizedSearch = searchQuery.trim().toLowerCase();
-  const filteredDresses = dresses.filter((dress) =>
-    [dress.title, dress.creatorName].some((value) =>
-      value?.toLowerCase().includes(normalizedSearch)
-    )
-  );
+  const searchQuery = searchParams.get("search") || "";
+  const selectedCategory = searchParams.get("category") || "";
+  const searchTerms = normalizeSearchText(searchQuery)
+    .split(" ")
+    .filter(Boolean);
+  const normalizedCategory = selectedCategory.trim().toLowerCase();
+  const filteredDresses = dresses.filter((dress) => {
+    const matchesSearch = searchTerms.every((term) =>
+      dress.searchText.includes(term)
+    );
+    const matchesCategory =
+      !normalizedCategory ||
+      (dress.category?.trim() || "Handmade Dresses").toLowerCase() ===
+        normalizedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
@@ -138,8 +178,19 @@ export default function Home() {
           </p>
 
           <h2 className="mb-7 mt-3 text-3xl font-medium tracking-[-0.04em] sm:mb-10 sm:text-4xl">
-            Discover handmade creations
+            {selectedCategory || "Discover handmade creations"}
           </h2>
+          {selectedCategory && (
+            <div className="-mt-4 mb-6 flex flex-wrap items-center gap-3 text-sm text-[#71786e]">
+              <span>Showing dresses in {selectedCategory}</span>
+              <Link
+                href="/#discover"
+                className="font-medium text-[#596356] underline decoration-[#c4cbbf] underline-offset-4 transition hover:text-[#2f3b31]"
+              >
+                View all dresses
+              </Link>
+            </div>
+          )}
 
           {loadError ? (
             <p role="alert" className="py-10 text-center text-[#9a534d]">
@@ -155,7 +206,9 @@ export default function Home() {
             </div>
           ) : filteredDresses.length === 0 ? (
             <p className="py-10 text-center text-[#71766e]">
-              No dresses found for “{searchQuery.trim()}”.
+              {selectedCategory
+                ? `No dresses found in ${selectedCategory}.`
+                : `No dresses found for “${searchQuery.trim()}”.`}
             </p>
           ) : (
             <div className="grid gap-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -259,5 +312,20 @@ export default function Home() {
         </div>
       </footer>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
+          <SiteHeader />
+          <div className="p-10 text-center">Loading dresses...</div>
+        </main>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

@@ -44,7 +44,7 @@ export default function DressCard({ dress, actions }: DressCardProps) {
           <div className="flex justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-[0.15em] text-[#899083]">
-                {dress.category || "Handmade"}
+                {dress.category || "Handmade Dresses"}
               </p>
 
               <h3 className="mt-2 text-sm font-medium text-black">

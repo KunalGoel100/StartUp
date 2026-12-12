@@ -1,94 +1,245 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Search, ShoppingBag } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Search, ShoppingBag } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import {
+  getBrowsableDressCategories,
+  type DressCategory,
+} from "@/lib/categories";
 
 export default function SiteHeader() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isVisible, setIsVisible] = useState(true);
+  const [categories, setCategories] = useState<DressCategory[]>([]);
+  const [categoriesError, setCategoriesError] = useState("");
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
 
+  const headerRef = useRef<HTMLElement>(null);
+  const isSearchFocused = useRef(false);
+
+  // Authentication
   useEffect(() => {
+    let mounted = true;
+
+    const updateAuth = async () => {
+      const { data } = await supabase.auth.getUser();
+
+      if (mounted) {
+        setIsLoggedIn(!!data.user);
+      }
+    };
+
+    void updateAuth();
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsLoggedIn(Boolean(session?.user));
+      if (mounted) {
+        setIsLoggedIn(!!session?.user);
+      }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Restore search query from URL
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setSearchQuery(params.get("search") || "");
   }, []);
 
   useEffect(() => {
-    setSearchQuery(new URLSearchParams(window.location.search).get("search") || "");
+    let active = true;
+
+    getBrowsableDressCategories()
+      .then((loadedCategories) => {
+        if (active) setCategories(loadedCategories);
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+        if (active) {
+          setCategoriesError("Categories couldn't be loaded. Please try again later.");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    let previousScrollY = window.scrollY;
+    if (!isCategoryMenuOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !headerRef.current?.contains(event.target)
+      ) {
+        setIsCategoryMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsCategoryMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isCategoryMenuOpen]);
+
+  // Hide header on scroll down, show on scroll up
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
     let accumulatedScroll = 0;
-    let lastDirection = 0;
+    let ticking = false;
 
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      const scrollDifference = currentScrollY - previousScrollY;
-      const direction = Math.sign(scrollDifference);
+    const updateHeader = () => {
+      const currentScrollY = Math.max(0, window.scrollY);
+      const scrollDifference = currentScrollY - lastScrollY;
 
-      if (currentScrollY <= 80) {
+      const headerHeight = headerRef.current?.offsetHeight ?? 80;
+
+      // Always show near the top
+      if (currentScrollY <= headerHeight) {
         setIsVisible(true);
         accumulatedScroll = 0;
-      } else if (direction !== 0) {
-        accumulatedScroll =
-          direction === lastDirection
-            ? accumulatedScroll + scrollDifference
-            : scrollDifference;
+      }
 
-        if (accumulatedScroll >= 14) {
+      // Keep header visible while searching
+      else if (isSearchFocused.current) {
+        setIsVisible(true);
+        accumulatedScroll = 0;
+      }
+
+      // Scrolling down
+      else if (scrollDifference > 0) {
+        accumulatedScroll = Math.max(
+          0,
+          accumulatedScroll + scrollDifference
+        );
+
+        if (accumulatedScroll >= 10) {
           setIsVisible(false);
           accumulatedScroll = 0;
-        } else if (accumulatedScroll <= -14) {
+        }
+      }
+
+      // Scrolling up
+      else if (scrollDifference < 0) {
+        accumulatedScroll = Math.min(
+          0,
+          accumulatedScroll + scrollDifference
+        );
+
+        if (accumulatedScroll <= -5) {
           setIsVisible(true);
           accumulatedScroll = 0;
         }
-
-        lastDirection = direction;
       }
 
-      previousScrollY = currentScrollY;
+      lastScrollY = currentScrollY;
+      ticking = false;
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateHeader);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   return (
     <nav
-      onFocusCapture={() => setIsVisible(true)}
-      className={`sticky top-0 z-50 border-b border-black/10 bg-[#f8f7f3]/50 backdrop-blur-xl will-change-[translate] transition-[translate] duration-300 ease-out motion-reduce:transition-none ${
-        isVisible ? "translate-y-0" : "-translate-y-full"
-      }`}
+      ref={headerRef}
+      onFocusCapture={() => {
+        isSearchFocused.current = true;
+        setIsVisible(true);
+      }}
+      onBlurCapture={(event) => {
+        const nextFocusedElement = event.relatedTarget;
+
+        if (
+          !(nextFocusedElement instanceof Node) ||
+          !event.currentTarget.contains(nextFocusedElement)
+        ) {
+          isSearchFocused.current = false;
+        }
+      }}
+      className={`
+        fixed inset-x-0 top-0 z-50
+        border-b border-black/10
+        bg-[#f8f7f3]/50
+        backdrop-blur-xl
+        transform-gpu
+        transition-transform
+        duration-300
+        ease-in-out
+        motion-reduce:transition-none
+        ${
+          isVisible
+            ? "translate-y-0"
+            : "-translate-y-full"
+        }
+      `}
     >
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-5 md:flex md:flex-wrap md:justify-between md:gap-4 md:py-4 lg:px-8">
-        <Link href="/" className="min-w-0 text-lg font-semibold tracking-[-0.04em] sm:text-xl">
+
+        {/* Logo */}
+        <Link
+          href="/"
+          className="min-w-0 text-lg font-semibold tracking-[-0.04em] sm:text-xl"
+        >
           Atelier Folk
         </Link>
 
+        {/* Search */}
         <form
           action="/#discover"
           method="get"
           role="search"
-          className="col-span-2 row-start-2 flex min-w-0 w-full items-center gap-2 rounded-full border border-[#dfe3da] bg-white/75 px-3 py-2 backdrop-blur-md md:order-none md:col-auto md:row-auto md:w-auto md:flex-1 md:px-4"
+          className="relative col-span-2 row-start-2 flex min-w-0 w-full items-center gap-2 rounded-full border border-[#dfe3da] bg-white/75 px-3 py-2 backdrop-blur-md md:order-none md:col-auto md:row-auto md:w-auto md:flex-1 md:px-4"
         >
-          <Search size={17} className="shrink-0 text-[#788171]" />
+          <Search
+            size={17}
+            className="shrink-0 text-[#788171]"
+          />
+
           <input
             type="search"
             name="search"
             value={searchQuery}
+            onFocus={() => {
+              isSearchFocused.current = true;
+              setIsVisible(true);
+            }}
+            onBlur={() => {
+              isSearchFocused.current = false;
+            }}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search dresses or creators"
-            aria-label="Search dresses or creators"
+            placeholder="Search dresses, creators, categories..."
+            aria-label="Search dresses, creators, categories, or details"
             className="min-w-0 flex-1 bg-transparent py-1 text-sm text-[#2d312d] outline-none placeholder:text-[#959a94]"
           />
+
           <button
             type="submit"
             aria-label="Submit search"
@@ -96,9 +247,64 @@ export default function SiteHeader() {
           >
             <Search size={16} />
           </button>
+          <button
+            type="button"
+            aria-expanded={isCategoryMenuOpen}
+            aria-controls="dress-category-menu"
+            onClick={() => setIsCategoryMenuOpen((isOpen) => !isOpen)}
+            className="inline-flex shrink-0 items-center gap-1 border-l border-[#dfe3da] pl-2 text-xs font-medium text-[#465043] transition hover:text-[#2f3b31] sm:gap-1.5 sm:pl-3 sm:text-sm"
+          >
+            Categories
+            <ChevronDown
+              size={15}
+              className={`transition-transform duration-200 ${
+                isCategoryMenuOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+          {isCategoryMenuOpen && (
+            <div
+              id="dress-category-menu"
+              className="absolute right-0 top-full z-[60] mt-2 max-h-80 w-64 overflow-y-auto rounded-2xl border border-[#dfe3da] bg-[#fffefa] p-2 shadow-[0_16px_40px_rgba(42,49,39,0.16)] sm:w-72"
+            >
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#879080]">
+                Browse by category
+              </p>
+              <Link
+                href="/#discover"
+                onClick={() => setIsCategoryMenuOpen(false)}
+                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-[#354034] transition hover:bg-[#f1f2eb]"
+              >
+                All dresses
+              </Link>
+              {categories.map((category) => (
+                <Link
+                  key={category.id}
+                  href={`/?category=${encodeURIComponent(category.name)}#discover`}
+                  onClick={() => setIsCategoryMenuOpen(false)}
+                  className="block rounded-xl px-3 py-2.5 text-sm text-[#596356] transition hover:bg-[#f1f2eb] hover:text-[#2f3b31]"
+                >
+                  {category.name}
+                </Link>
+              ))}
+              {categories.length === 0 && !categoriesError && (
+                <p className="px-3 py-2 text-sm text-[#71786e]">
+                  Loading categories...
+                </p>
+              )}
+              {categoriesError && (
+                <p role="alert" className="px-3 py-2 text-sm text-[#9a534d]">
+                  {categoriesError}
+                </p>
+              )}
+            </div>
+          )}
         </form>
 
+        {/* Right side actions */}
         <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 md:order-none md:col-auto md:row-auto md:gap-3">
+
+          {/* Cart */}
           <Link
             href="/cart"
             aria-label="View cart"
@@ -106,44 +312,37 @@ export default function SiteHeader() {
           >
             <ShoppingBag size={17} />
           </Link>
+
+          {/* Profile / Login */}
           {isLoggedIn ? (
-            <a
+            <Link
               href="/profile"
-              className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-[#2f3b31]
-                transition-all duration-300 ease-out
-                hover:-translate-y-0.5 hover:scale-[1.02]
-                hover:bg-white hover:shadow-lg hover:shadow-black/20
-                active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
+              className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-[#2f3b31] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
             >
               My Profile
-            </a>
+            </Link>
           ) : (
             <Link
               href="/login"
-              className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-[#2f3b31]
-                transition-all duration-300 ease-out
-                hover:-translate-y-0.5 hover:scale-[1.02]
-                hover:bg-white hover:shadow-lg hover:shadow-black/20
-                active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
+              className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-[#2f3b31] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
             >
               Login
             </Link>
           )}
 
+          {/* Share Your Work */}
           <Link
             href={isLoggedIn ? "/share-work" : "/login"}
-            className="whitespace-nowrap rounded-full border-black/10 bg-black px-3 py-2 text-xs font-medium text-white
-              transition-all duration-300 ease-out
-              hover:-translate-y-0.5 hover:scale-[1.02]
-              hover:bg-black hover:shadow-lg hover:shadow-black/20
-              active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
+            className="whitespace-nowrap rounded-full border-black/10 bg-black px-3 py-2 text-xs font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-black hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
           >
             <span className="sm:hidden">Share</span>
-            <span className="hidden sm:inline">Share your work</span>
+            <span className="hidden sm:inline">
+              Share your work
+            </span>
           </Link>
+
         </div>
       </div>
     </nav>
   );
 }
-

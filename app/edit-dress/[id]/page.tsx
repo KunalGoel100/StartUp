@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { getDressCategories, type DressCategory } from "@/lib/categories";
 import SiteHeader from "@/components/SiteHeader";
 import DressImageEditor, { type DressImageDraft } from "@/components/DressImageEditor";
 
@@ -31,6 +32,8 @@ export default function EditDressPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [imageWarning, setImageWarning] = useState("");
+  const [categories, setCategories] = useState<DressCategory[]>([]);
+  const [categoriesError, setCategoriesError] = useState("");
   const [images, setImages] = useState<DressImageDraft[]>([]);
   const [originalImageIds, setOriginalImageIds] = useState<string[]>([]);
 
@@ -46,6 +49,27 @@ export default function EditDressPage() {
   useEffect(() => {
     if (id) void loadDress();
   }, [id]);
+
+  useEffect(() => {
+    let active = true;
+
+    getDressCategories()
+      .then((loadedCategories) => {
+        if (active) setCategories(loadedCategories);
+      })
+      .catch((categoryLoadError: unknown) => {
+        console.error(categoryLoadError);
+        if (active) {
+          setCategoriesError(
+            "Categories couldn't be loaded. You can keep the current category or try again later."
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const activeUrls = new Set(images.map((image) => image.previewUrl));
@@ -374,12 +398,30 @@ export default function EditDressPage() {
 
               <label className="block text-sm font-medium">
                 Category
-                <input
-                  type="text"
+                <select
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
+                  required
                   className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
-                />
+                >
+                  <option value="" disabled>
+                    Select a category
+                  </option>
+                  {category &&
+                    !categories.some((item) => item.name === category) && (
+                      <option value={category}>{category} (current)</option>
+                    )}
+                  {categories.map((item) => (
+                    <option key={item.id} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+                {categoriesError && (
+                  <span role="alert" className="mt-1 block text-xs text-[#9a534d]">
+                    {categoriesError}
+                  </span>
+                )}
               </label>
 
               <label className="block text-sm font-medium">
