@@ -211,7 +211,7 @@ function HomeContent() {
                 : `No dresses found for “${searchQuery.trim()}”.`}
             </p>
           ) : (
-            <div className="grid gap-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid gap-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
               {filteredDresses.map((dress) => (
                 <DressCard
                   key={dress.id}

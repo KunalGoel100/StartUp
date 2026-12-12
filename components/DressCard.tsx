@@ -40,46 +40,31 @@ export default function DressCard({ dress, actions }: DressCardProps) {
           }`}
         />
 
-        <div className="p-5">
-          <div className="flex justify-between gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.15em] text-[#899083]">
+        <div className="p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-xs uppercase tracking-[0.15em] text-[#899083]">
                 {dress.category || "Handmade Dresses"}
               </p>
 
-              <h3 className="mt-2 text-sm font-medium text-black">
+              <h3 className="mt-1.5 line-clamp-2 text-sm leading-5 font-medium text-black">
                 {dress.title}
               </h3>
 
               {dress.description && (
-                <p className="mt-2 line-clamp-2 text-sm text-[#777d73]">
+                <p className="mt-1.5 line-clamp-2 text-xs leading-4 text-[#777d73]">
                   {dress.description}
                 </p>
               )}
             </div>
 
-            <span className="whitespace-nowrap text-sm font-semibold text-[#2f3a2f]">
+            <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-[#2f3a2f]">
               ₹{dress.price}
             </span>
           </div>
-
-          <div
-            className="
-              mt-4
-              border-t
-              border-black/5
-              pt-3
-              text-sm
-              font-medium
-              text-[#596356]
-              transition-all
-              duration-300
-              group-hover:translate-x-1
-            ">
-          </div>
         </div>
       </Link>
-      {actions && <div className="flex gap-2 px-5 pb-5">{actions}</div>}
+      {actions && <div className="flex gap-2 px-4 pb-4">{actions}</div>}
     </CardFrame>
   );
 }

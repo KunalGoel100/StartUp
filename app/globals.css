@@ -1,2 +1,45 @@
 @import "tailwindcss";
-html{scroll-behavior:smooth}body{margin:0;background:#f8f7f3}button,input,textarea{font:inherit}button{cursor:pointer}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #f8f7f3;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.mx-auto.max-w-7xl,
+.mx-auto.max-w-6xl,
+.mx-auto.max-w-4xl,
+.mx-auto.max-w-3xl {
+  padding-inline: clamp(0.75rem, 1.7vw, 1.5rem);
+}
+
+@media (min-width: 768px) {
+  .mx-auto.max-w-7xl {
+    max-width: min(100%, 96rem);
+  }
+
+  .mx-auto.max-w-6xl {
+    max-width: min(100%, 84rem);
+  }
+
+  .mx-auto.max-w-4xl {
+    max-width: min(100%, 72rem);
+  }
+
+  .mx-auto.max-w-3xl {
+    max-width: min(100%, 60rem);
+  }
+}
