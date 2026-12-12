@@ -242,18 +242,22 @@ export default function ProductDetail({ product }: { product: any }) {
           </div>
 
           {product.gallery?.length > 0 && (
-            <div className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:gap-3">
+            <div className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:grid-cols-6 sm:gap-2.5 lg:grid-cols-8">
               {product.gallery.map((img: any, i: number) => (
                 <button
                   key={i}
-                  onClick={() => setImage(i)}
+                  onClick={() => changeImage(i)}
                   className={`overflow-hidden rounded-2xl border-2 ${
                     image === i
                       ? "border-[#4f5c4d]"
                       : "border-transparent opacity-70"
                   }`}
                 >
-                  <img src={img.image_url} alt={`${product.title}-${i}`} className="h-20 w-full object-cover sm:h-28 md:h-36" />
+                  <img
+                    src={img.image_url}
+                    alt={`${product.title}-${i}`}
+                    className="h-16 w-full object-cover sm:h-10 lg:h-20"
+                  />
                 </button>
               ))}
             </div>
@@ -267,7 +271,7 @@ export default function ProductDetail({ product }: { product: any }) {
 
           <div className="mt-3 flex justify-between gap-6">
             <div>
-              <h1 className="break-words text-3xl font-medium sm:text-5xl">{product.title}</h1>
+              <h1 className="break-words text-xl font-medium sm:text-2xl">{product.title}</h1>
               <p className="mt-2 text-[#757c72]">{product.subtitle}</p>
             </div>
           </div>

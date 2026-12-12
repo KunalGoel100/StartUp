@@ -25,6 +25,7 @@ type Dress = {
     image_url: string;
     is_cover?: boolean | null;
     display_order?: number | null;
+    fit_mode?: "cover" | "contain" | null;
   }[];
 };
 
@@ -42,6 +43,7 @@ export default function ProfilePage() {
   const [dresses, setDresses] = useState<Dress[]>([]);
   const [creatorId, setCreatorId] = useState("");
   const [isOwner, setIsOwner] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [reviewerId, setReviewerId] = useState<string | null>(null);
   const [reviewerName, setReviewerName] = useState("");
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -62,6 +64,7 @@ export default function ProfilePage() {
       new URLSearchParams(window.location.search).get("id") || user?.id;
 
     setReviewerId(user?.id || null);
+    setIsAdmin(user?.app_metadata?.role === "admin");
 
     if (!profileId) {
       setLoading(false);
@@ -76,7 +79,7 @@ export default function ProfilePage() {
       supabase.from("dresses").select("*", { count: "exact", head: true }).eq("seller_id", profileId),
       supabase
         .from("dresses")
-        .select("*, dress_images(image_url, is_cover, display_order)")
+        .select("*, dress_images(image_url, is_cover, display_order, fit_mode)")
         .eq("seller_id", profileId)
         .order("created_at", { ascending: false }),
       supabase
@@ -317,7 +320,7 @@ export default function ProfilePage() {
     <>
       <SiteHeader />
       <main className="min-h-screen bg-[#f8f7f3]">
-        <div className="mx-auto max-w-6xl px-4 py-7 sm:px-5 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-5 sm:py-12">
           <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#e3e5dc] bg-[#e9ece5] shadow-[0_24px_70px_rgba(42,49,39,0.08)]">
             <div className="pointer-events-none absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full bg-white/60 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-[#d8cbbd]/35 blur-3xl" />
@@ -350,6 +353,20 @@ export default function ProfilePage() {
                       >
                         Edit profile
                       </Link>
+                      <Link
+                        href="/seller-verification"
+                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                      >
+                        Seller verification
+                      </Link>
+                      {isAdmin && (
+                        <Link
+                          href="/admin/approvals"
+                          className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                        >
+                          Admin approvals
+                        </Link>
+                      )}
                       <button
                         onClick={logout}
                         className="inline-flex items-center justify-center rounded-full border border-[#a76159]/20 bg-white/50 px-4 py-2 text-sm font-medium text-[#9a534d] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#9a534d]/10 active:scale-[0.98]"
@@ -429,7 +446,7 @@ export default function ProfilePage() {
                 No dresses uploaded yet.
               </div>
             ) : (
-              <div className="mt-6 grid gap-5 md:mt-8 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+              <div className="mt-6 grid gap-5 md:mt-8 md:grid-cols-3 md:gap-2 lg:grid-cols-5">
                 {dresses.map((dress) => (
                   <DressCard
                     key={dress.id}

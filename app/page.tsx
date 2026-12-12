@@ -40,7 +40,8 @@ export default function Home() {
         dress_images (
           image_url,
           is_cover,
-          display_order
+          display_order,
+          fit_mode
         )
       `
       )
@@ -157,7 +158,7 @@ export default function Home() {
               No dresses found for “{searchQuery.trim()}”.
             </p>
           ) : (
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {filteredDresses.map((dress) => (
                 <DressCard
                   key={dress.id}
@@ -188,7 +189,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="mt-7 grid gap-5 md:mt-10 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+            <div className="mt-7 grid gap-5 md:mt-10 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
               {creators.map((creator) => (
                 <Link
                   key={creator.id}
@@ -240,7 +241,21 @@ export default function Home() {
       <footer className="border-t border-black/5 px-5 py-8 text-sm text-[#7b8178]">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Atelier Folk</p>
-          <p>Independent fashion, thoughtfully shared.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p>Independent fashion, thoughtfully shared.</p>
+            <Link
+              href="/sitemap"
+              className="font-medium text-[#596356] underline decoration-[#c4cbbf] underline-offset-4 transition hover:text-[#2f3b31]"
+            >
+              Sitemap
+            </Link>
+            <Link
+              href="/sitemap.xml"
+              className="font-medium text-[#596356] underline decoration-[#c4cbbf] underline-offset-4 transition hover:text-[#2f3b31]"
+            >
+              XML
+            </Link>
+          </div>
         </div>
       </footer>
     </main>

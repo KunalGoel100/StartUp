@@ -34,6 +34,7 @@ type CartDress = {
     image_url: string;
     is_cover?: boolean | null;
     display_order?: number | null;
+    fit_mode?: "cover" | "contain" | null;
   }[];
 };
 
@@ -47,6 +48,7 @@ type RecommendedDress = {
     image_url: string;
     is_cover?: boolean | null;
     display_order?: number | null;
+    fit_mode?: "cover" | "contain" | null;
   }[];
 };
 
@@ -103,7 +105,7 @@ export default function CartPage() {
       const dressIds = Array.from(new Set(savedItems.map((item) => item.dressId)));
       const { data, error: dressError } = await supabase
         .from("dresses")
-        .select("id, seller_id, title, price, category, dress_images(image_url, is_cover, display_order)")
+        .select("id, seller_id, title, price, category, dress_images(image_url, is_cover, display_order, fit_mode)")
         .in("id", dressIds);
 
       if (dressError) throw new Error(dressError.message);
@@ -136,7 +138,7 @@ export default function CartPage() {
       try {
         const { data, error: recommendationQueryError } = await supabase
           .from("dresses")
-          .select("id, title, description, price, category, dress_images(image_url, is_cover, display_order)")
+          .select("id, title, description, price, category, dress_images(image_url, is_cover, display_order, fit_mode)")
           .order("created_at", { ascending: false })
           .limit(32);
 
@@ -382,6 +384,9 @@ export default function CartPage() {
                 <>
                   {items.map((item) => {
                     const dress = dressesById.get(item.dressId);
+                    const coverImage =
+                      dress?.dress_images?.find((image) => image.is_cover) ||
+                      dress?.dress_images?.[0];
 
                     return (
                       <article
@@ -396,12 +401,15 @@ export default function CartPage() {
                             >
                               <img
                                 src={
-                                  (dress.dress_images?.find((image) => image.is_cover) ||
-                                    dress.dress_images?.[0])?.image_url ||
+                                  coverImage?.image_url ||
                                   "https://placehold.co/300x400?text=Dress"
                                 }
                                 alt={dress.title}
-                                className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                                className={`h-full w-full bg-[#f4f1eb] transition-transform duration-500 hover:scale-105 ${
+                                  coverImage?.fit_mode === "contain"
+                                    ? "object-contain p-1"
+                                    : "object-cover"
+                                }`}
                               />
                             </Link>
 

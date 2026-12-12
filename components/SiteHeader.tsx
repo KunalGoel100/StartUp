@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 export default function SiteHeader() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     const {
@@ -23,8 +24,50 @@ export default function SiteHeader() {
     setSearchQuery(new URLSearchParams(window.location.search).get("search") || "");
   }, []);
 
+  useEffect(() => {
+    let previousScrollY = window.scrollY;
+    let accumulatedScroll = 0;
+    let lastDirection = 0;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDifference = currentScrollY - previousScrollY;
+      const direction = Math.sign(scrollDifference);
+
+      if (currentScrollY <= 80) {
+        setIsVisible(true);
+        accumulatedScroll = 0;
+      } else if (direction !== 0) {
+        accumulatedScroll =
+          direction === lastDirection
+            ? accumulatedScroll + scrollDifference
+            : scrollDifference;
+
+        if (accumulatedScroll >= 14) {
+          setIsVisible(false);
+          accumulatedScroll = 0;
+        } else if (accumulatedScroll <= -14) {
+          setIsVisible(true);
+          accumulatedScroll = 0;
+        }
+
+        lastDirection = direction;
+      }
+
+      previousScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <nav className="sticky top-0 z-50 border-b border-black/10 bg-[#f8f7f3]/50 backdrop-blur-xl">
+    <nav
+      onFocusCapture={() => setIsVisible(true)}
+      className={`sticky top-0 z-50 border-b border-black/10 bg-[#f8f7f3]/50 backdrop-blur-xl will-change-[translate] transition-[translate] duration-300 ease-out motion-reduce:transition-none ${
+        isVisible ? "translate-y-0" : "-translate-y-full"
+      }`}
+    >
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-5 md:flex md:flex-wrap md:justify-between md:gap-4 md:py-4 lg:px-8">
         <Link href="/" className="min-w-0 text-lg font-semibold tracking-[-0.04em] sm:text-xl">
           Atelier Folk

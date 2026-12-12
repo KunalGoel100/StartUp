@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import DressImageEditor, {
-  DressImageCanvas,
-  exportEditedDressImage,
-  type DressImageDraft,
-} from "@/components/DressImageEditor";
+import DressImageEditor, { type DressImageDraft } from "@/components/DressImageEditor";
 import { supabase } from "@/lib/supabase";
 
 const initialForm = {
@@ -52,13 +48,26 @@ export default function ShareWorkPage() {
           return;
         }
 
+        const { data: sellerApplication, error: applicationError } =
+          await supabase
+            .from("seller_applications")
+            .select("status")
+            .eq("user_id", authenticatedUser.id)
+            .maybeSingle();
+
+        if (applicationError) throw new Error(applicationError.message);
+        if (sellerApplication?.status !== "approved") {
+          router.replace("/seller-verification");
+          return;
+        }
+
         if (isMounted) setUser(authenticatedUser);
       } catch (checkError) {
         if (isMounted) {
           setAuthError(
             checkError instanceof Error
               ? checkError.message
-              : "We couldn't verify your sign-in. Please try again."
+              : "We couldn't verify your seller access. Please try again."
           );
         }
       } finally {
@@ -111,13 +120,12 @@ export default function ShareWorkPage() {
 
   async function uploadImages(dressId: string) {
     for (const [displayOrder, image] of images.entries()) {
-      const editedFile = await exportEditedDressImage(image);
-      const extension = editedFile.name.split(".").pop() || "jpg";
+      const extension = image.file.name.split(".").pop() || "jpg";
       const filename = `${crypto.randomUUID()}.${extension}`;
 
       const { error } = await supabase.storage
         .from("dress-images")
-        .upload(filename, editedFile);
+        .upload(filename, image.file);
 
       if (error) throw new Error(error.message);
 
@@ -132,6 +140,7 @@ export default function ShareWorkPage() {
           image_url: data.publicUrl,
           is_cover: image.isCover,
           display_order: displayOrder,
+          fit_mode: image.fitMode,
         });
 
       if (imageRecordError) throw new Error(imageRecordError.message);
@@ -474,10 +483,14 @@ export default function ShareWorkPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">Preview</p>
               <div className="mt-4 overflow-hidden rounded-[1.75rem] bg-white shadow-[0_18px_55px_rgba(42,49,39,0.06)]">
                 {coverImage?.previewUrl ? (
-                  <DressImageCanvas
-                    draft={coverImage}
-                    ariaLabel="Edited dress card image preview"
-                    className="h-[min(90vw,420px)] w-full object-cover sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px]"
+                  <img
+                    src={coverImage.previewUrl}
+                    alt="Cover photo preview"
+                    className={`h-[min(90vw,420px)] w-full bg-[#f4f1eb] sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px] ${
+                      coverImage.fitMode === "contain"
+                        ? "object-contain p-3"
+                        : "object-cover"
+                    }`}
                   />
                 ) : (
                   <div className="h-[min(90vw,420px)] w-full bg-[linear-gradient(145deg,#d8c0ab,#efe6df)] sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px]" />

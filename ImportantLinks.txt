@@ -4,3 +4,7 @@ Password: Kunal_Startup@2000
 Render: To deploy website
 Login: pragyan1995money@gmail.com
 Password: Pragyan@1995
+
+ShipRocket: (The person who will manage all the delivery and label printing)
+
+SplitPayment (Razorpay Route): To automatically hold funds and transfer to correct accounts and keep our commision

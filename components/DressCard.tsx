@@ -14,6 +14,7 @@ type DressCardProps = {
     dress_images?: {
       image_url: string;
       is_cover?: boolean | null;
+      fit_mode?: "cover" | "contain" | null;
     }[];
   };
 };
@@ -32,7 +33,11 @@ export default function DressCard({ dress, actions }: DressCardProps) {
         <CardImage
           src={image}
           alt={dress.title}
-          className="h-[min(90vw,420px)] w-full object-cover sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px]"
+          className={`aspect-[3/4] w-full bg-[#f4f1eb] ${
+            coverImage?.fit_mode === "contain"
+              ? "object-contain p-3"
+              : "object-cover"
+          }`}
         />
 
         <div className="p-5">
@@ -42,7 +47,7 @@ export default function DressCard({ dress, actions }: DressCardProps) {
                 {dress.category || "Handmade"}
               </p>
 
-              <h3 className="mt-2 text-xl font-medium text-[#2f3a2f]">
+              <h3 className="mt-2 text-sm font-medium text-black">
                 {dress.title}
               </h3>
 
@@ -70,9 +75,7 @@ export default function DressCard({ dress, actions }: DressCardProps) {
               transition-all
               duration-300
               group-hover:translate-x-1
-            "
-          >
-            View dress details →
+            ">
           </div>
         </div>
       </Link>

@@ -4,24 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
-import DressImageEditor, {
-  exportEditedDressImage,
-  type DressImageDraft,
-} from "@/components/DressImageEditor";
+import DressImageEditor, { type DressImageDraft } from "@/components/DressImageEditor";
 
 type DressImageRecord = {
   id: string | number;
   image_url: string;
   is_cover: boolean | null;
   display_order: number | null;
-};
-
-const defaultImageSettings = {
-  zoom: 1,
-  rotation: 0,
-  horizontal: 0,
-  vertical: 0,
-  filter: "original" as const,
+  fit_mode: "cover" | "contain" | null;
 };
 
 function getStoragePath(imageUrl: string) {
@@ -111,7 +101,7 @@ export default function EditDressPage() {
 
       const { data: imageRecords, error: imagesError } = await supabase
         .from("dress_images")
-        .select("id, image_url, is_cover, display_order")
+        .select("id, image_url, is_cover, display_order, fit_mode")
         .eq("dress_id", id)
         .order("display_order", { ascending: true });
 
@@ -139,7 +129,7 @@ export default function EditDressPage() {
           file,
           previewUrl,
           isCover: Boolean(record.is_cover),
-          settings: { ...defaultImageSettings },
+          fitMode: record.fit_mode === "contain" ? "contain" : "cover",
         });
       }
 
@@ -165,12 +155,11 @@ export default function EditDressPage() {
   }
 
   async function uploadImage(image: DressImageDraft) {
-    const editedFile = await exportEditedDressImage(image);
-    const extension = editedFile.name.split(".").pop() || "jpg";
+    const extension = image.file.name.split(".").pop() || "jpg";
     const storagePath = `${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await supabase.storage
       .from("dress-images")
-      .upload(storagePath, editedFile);
+      .upload(storagePath, image.file);
 
     if (uploadError) throw new Error(uploadError.message);
 
@@ -238,7 +227,7 @@ export default function EditDressPage() {
       let imageUrl = image.recordUrl;
       let newStoragePath: string | undefined;
 
-      if (!image.recordId || image.modified) {
+      if (!image.recordId) {
         const uploaded = await uploadImage(image);
         imageUrl = uploaded.imageUrl;
         newStoragePath = uploaded.storagePath;
@@ -251,6 +240,7 @@ export default function EditDressPage() {
             image_url: imageUrl,
             is_cover: image.isCover,
             display_order: displayOrder,
+            fit_mode: image.fitMode,
           })
           .eq("dress_id", id)
           .eq("id", image.recordId);
@@ -259,7 +249,6 @@ export default function EditDressPage() {
           if (newStoragePath) await removeStoredImage(newStoragePath);
           throw new Error(updateError.message);
         }
-        if (image.modified) await removeStoredImage(image.storagePath);
         setImages((current) =>
           current.map((currentImage) =>
             currentImage.id === image.id
@@ -267,7 +256,6 @@ export default function EditDressPage() {
                   ...currentImage,
                   recordUrl: imageUrl,
                   storagePath: newStoragePath || image.storagePath,
-                  modified: false,
                 }
               : currentImage
           )
@@ -280,6 +268,7 @@ export default function EditDressPage() {
             image_url: imageUrl,
             is_cover: image.isCover,
             display_order: displayOrder,
+            fit_mode: image.fitMode,
           })
           .select("id")
           .single();
@@ -297,7 +286,6 @@ export default function EditDressPage() {
                   recordId,
                   recordUrl: imageUrl,
                   storagePath: newStoragePath,
-                  modified: false,
                 }
               : currentImage
           )

@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
 
 export default function AddDress() {
+  const router = useRouter();
   const [user, setUser] = useState<any>(null);
+  const [accessLoading, setAccessLoading] = useState(true);
+  const [accessError, setAccessError] = useState("");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -13,15 +17,45 @@ export default function AddDress() {
   const [images, setImages] = useState<File[]>([]);
 
   useEffect(() => {
-    getUser();
+    void getUser();
   }, []);
 
   async function getUser() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const {
+        data: { user: authenticatedUser },
+        error: authError,
+      } = await supabase.auth.getUser();
 
-    setUser(user);
+      if (authError) throw new Error(authError.message);
+      if (!authenticatedUser) {
+        router.replace("/login");
+        return;
+      }
+
+      const { data: sellerApplication, error: applicationError } =
+        await supabase
+          .from("seller_applications")
+          .select("status")
+          .eq("user_id", authenticatedUser.id)
+          .maybeSingle();
+
+      if (applicationError) throw new Error(applicationError.message);
+      if (sellerApplication?.status !== "approved") {
+        router.replace("/seller-verification");
+        return;
+      }
+
+      setUser(authenticatedUser);
+    } catch (error) {
+      setAccessError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't verify your seller access."
+      );
+    } finally {
+      setAccessLoading(false);
+    }
   }
 
   async function uploadImages(dressId: string) {
@@ -73,6 +107,17 @@ export default function AddDress() {
     await uploadImages(data.id);
 
     alert("Dress Added Successfully");
+  }
+
+  if (accessLoading || !user) {
+    return (
+      <>
+        <SiteHeader />
+        <main className="flex min-h-[60vh] items-center justify-center bg-[#f8f7f3] px-4 text-center text-sm text-[#596356]">
+          {accessError || "Checking your seller access..."}
+        </main>
+      </>
+    );
   }
 
   return (
