@@ -4,3 +4,6 @@ out
 .env*
 .DS_Store
 npm-debug.log*
+
+# Local notes with credentials - never commit
+ImportantLinks.txt
