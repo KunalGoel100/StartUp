@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Search, ShoppingBag } from "lucide-react";
+import { ChevronDown, MessageCircle, Search, ShoppingBag } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import {
   getBrowsableDressCategories,
@@ -303,6 +303,15 @@ export default function SiteHeader() {
 
         {/* Right side actions */}
         <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 md:order-none md:col-auto md:row-auto md:gap-3">
+
+          {/* Messages */}
+          <Link
+            href="/messages"
+            aria-label="Messages"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
+          >
+            <MessageCircle size={17} />
+          </Link>
 
           {/* Cart */}
           <Link

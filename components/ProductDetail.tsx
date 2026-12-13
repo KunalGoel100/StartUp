@@ -6,7 +6,6 @@ import { addCartItem } from "@/lib/cart";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   ChevronLeft,
   ChevronRight,
   Heart,
@@ -28,11 +27,20 @@ export default function ProductDetail({ product }: { product: any }) {
   const [image, setImage] = useState(0);
   const [size, setSize] = useState("");
   const [saved, setSaved] = useState(false);
-  const [sent, setSent] = useState(false);
   const [cartMessage, setCartMessage] = useState("");
   const [cartMessageIsError, setCartMessageIsError] = useState(false);
   const [cartNeedsLogin, setCartNeedsLogin] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
+
+  // Opens the chat with this dress's maker (size is included when chosen).
+  const chatHref = `/messages?${new URLSearchParams({
+    dress: String(product.id ?? ""),
+    title: product.title ?? "",
+    seller: product.maker ?? "",
+    price: product.price ?? "",
+    image: product.gallery?.[0]?.image_url ?? "",
+    ...(size ? { size } : {}),
+  }).toString()}`;
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -336,19 +344,14 @@ export default function ProductDetail({ product }: { product: any }) {
               Buy Now
             </button>
 
-            <button
-              type="button"
-              onClick={() => size && setSent(true)}
-              className={`col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full border px-5 py-3.5 text-sm font-medium transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] ${
-                size
-                  ? "border-[#cfd6ca] bg-white/75 text-[#354034] hover:bg-white"
-                  : "cursor-not-allowed border-transparent bg-[#9ba198] text-white"
-              }`}
+            <Link
+              href={chatHref}
+              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#cfd6ca] bg-white/75 px-5 py-3.5 text-sm font-medium text-[#354034] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
             >
               <MessageCircle size={17} />
               Chat with Seller
               <ArrowRight size={16} />
-            </button>
+            </Link>
           </div>
 
           {cartMessage && (
@@ -382,12 +385,6 @@ export default function ProductDetail({ product }: { product: any }) {
 
           {!size && <p className="mt-2 text-center text-xs">Select a size first.</p>}
 
-          {sent && (
-            <p className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#e8eee5] p-3 text-sm">
-              <Check size={16} />
-              Your enquiry has been prepared.
-            </p>
-          )}
 
           <div className="mt-8 divide-y rounded-2xl bg-white px-5">
             {[
