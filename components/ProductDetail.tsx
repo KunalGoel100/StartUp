@@ -32,15 +32,8 @@ export default function ProductDetail({ product }: { product: any }) {
   const [cartNeedsLogin, setCartNeedsLogin] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
 
-  // Opens the chat with this dress's maker (size is included when chosen).
-  const chatHref = `/messages?${new URLSearchParams({
-    dress: String(product.id ?? ""),
-    title: product.title ?? "",
-    seller: product.maker ?? "",
-    price: product.price ?? "",
-    image: product.gallery?.[0]?.image_url ?? "",
-    ...(size ? { size } : {}),
-  }).toString()}`;
+  // Opens (or starts) the private chat with this dress's maker.
+  const chatHref = `/messages?dress=${encodeURIComponent(String(product.id ?? ""))}`;
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoom, setZoom] = useState(1);

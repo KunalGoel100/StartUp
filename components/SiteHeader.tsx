@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, MessageCircle, Search, ShoppingBag } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { loadInbox, touchLastSeen } from "@/lib/chat-api";
 import {
   getBrowsableDressCategories,
   type DressCategory,
@@ -11,6 +12,7 @@ import {
 
 export default function SiteHeader() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [unreadChats, setUnreadChats] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [isVisible, setIsVisible] = useState(true);
   const [categories, setCategories] = useState<DressCategory[]>([]);
@@ -47,6 +49,27 @@ export default function SiteHeader() {
       subscription.unsubscribe();
     };
   }, []);
+
+  // While logged in: tell chat partners you're active, and show unread chats.
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setUnreadChats(0);
+      return;
+    }
+    let active = true;
+    const beat = () => void touchLastSeen().catch(() => undefined);
+    beat();
+    const timer = window.setInterval(beat, 60_000);
+    loadInbox()
+      .then((inbox) => {
+        if (active) setUnreadChats(inbox.filter((c) => c.unreadCount > 0).length);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [isLoggedIn]);
 
   // Restore search query from URL
   useEffect(() => {
@@ -307,10 +330,15 @@ export default function SiteHeader() {
           {/* Messages */}
           <Link
             href="/messages"
-            aria-label="Messages"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
+            aria-label={unreadChats ? `Messages, ${unreadChats} unread` : "Messages"}
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
           >
             <MessageCircle size={17} />
+            {unreadChats > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+                {unreadChats}
+              </span>
+            )}
           </Link>
 
           {/* Cart */}

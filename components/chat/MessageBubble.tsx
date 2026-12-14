@@ -1,21 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Check,
-  CheckCheck,
-  Clock,
-  Copy,
-  MoreHorizontal,
-  Pencil,
-  Reply,
-  Trash2,
-} from "lucide-react";
-import { formatTime, type ChatAttachment, type ChatMessage } from "@/lib/chat";
+import { Copy, MoreHorizontal, Pencil, Reply, Trash2 } from "lucide-react";
+import ChatAvatar from "@/components/chat/ChatAvatar";
+import { formatTime, type ChatAttachment, type ChatMessage, type ChatUser } from "@/lib/chat";
 
 type MessageBubbleProps = {
   message: ChatMessage;
   isMine: boolean;
+  other: ChatUser;
+  // Position inside a run of messages from the same person (for rounded corners).
+  isFirstInGroup: boolean;
+  isLastInGroup: boolean;
   canEdit: boolean;
   isBeingEdited: boolean;
   quoted: { authorName: string; text: string } | null;
@@ -29,6 +25,9 @@ type MessageBubbleProps = {
 export default function MessageBubble({
   message,
   isMine,
+  other,
+  isFirstInGroup,
+  isLastInGroup,
   canEdit,
   isBeingEdited,
   quoted,
@@ -42,17 +41,14 @@ export default function MessageBubble({
   const [copied, setCopied] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const isDeleted = Boolean(message.deletedAt);
+  const images = message.attachments;
 
   useEffect(() => {
     if (!menuOpen) return;
     const close = (event: PointerEvent) => {
-      if (event.target instanceof Node && !menuRef.current?.contains(event.target)) {
-        setMenuOpen(false);
-      }
+      if (event.target instanceof Node && !menuRef.current?.contains(event.target)) setMenuOpen(false);
     };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
+    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
     document.addEventListener("pointerdown", close);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
@@ -67,169 +63,176 @@ export default function MessageBubble({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Clipboard can be blocked by the browser; nothing else to do.
+      // The browser may block clipboard access.
     }
   }
 
-  const images = message.attachments;
-  const menuItem =
-    "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#f6f5f0] disabled:cursor-not-allowed disabled:text-[#b3b7af] disabled:hover:bg-transparent";
+  // Instagram-style corners: the side facing the sender gets tight corners
+  // where bubbles in a run touch each other.
+  const r = "rounded-[22px]";
+  const corners = isMine
+    ? `${!isFirstInGroup ? "rounded-tr-[4px]" : ""} ${!isLastInGroup ? "rounded-br-[4px]" : ""}`
+    : `${!isFirstInGroup ? "rounded-tl-[4px]" : ""} ${!isLastInGroup ? "rounded-bl-[4px]" : ""}`;
 
-  return (
+  const menuItem =
+    "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:text-[#c7c7c7]";
+
+  const actions = !isDeleted && !message.pending && (
     <div
-      id={`message-${message.id}`}
-      className={`group flex items-end gap-1.5 ${isMine ? "justify-end" : "justify-start"}`}
+      ref={menuRef}
+      className={`relative flex shrink-0 items-center gap-0.5 self-center opacity-100 transition md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 ${
+        menuOpen ? "md:opacity-100" : ""
+      } ${isMine ? "order-first flex-row-reverse" : ""}`}
     >
-      {!isDeleted && (
-        <div ref={menuRef} className={`relative self-center ${isMine ? "order-first" : "order-last"}`}>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-label="Message options"
-            aria-expanded={menuOpen}
-            className="rounded-full p-1.5 text-[#8b9088] opacity-100 transition hover:bg-black/5 hover:text-[#2f3b31] focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
-          >
-            <MoreHorizontal size={16} />
-          </button>
-          {menuOpen && (
-            <div
-              role="menu"
-              className={`absolute bottom-full z-20 mb-1 w-44 overflow-hidden rounded-xl border border-[#dfe3da] bg-white py-1 text-sm text-[#354034] shadow-[0_12px_30px_rgba(42,49,39,0.14)] ${
-                isMine ? "right-0" : "left-0"
-              }`}
+      <button
+        type="button"
+        onClick={() => setMenuOpen((open) => !open)}
+        aria-label="More options"
+        aria-expanded={menuOpen}
+        className="rounded-full p-1.5 text-[#737373] hover:text-black"
+      >
+        <MoreHorizontal size={17} />
+      </button>
+      <button type="button" onClick={onReply} aria-label="Reply" className="rounded-full p-1.5 text-[#737373] hover:text-black">
+        <Reply size={17} />
+      </button>
+      {menuOpen && (
+        <div
+          role="menu"
+          className={`absolute bottom-full z-30 mb-1 w-48 overflow-hidden rounded-xl bg-white py-1 text-black shadow-[0_4px_24px_rgba(0,0,0,0.18)] ${
+            isMine ? "right-0" : "left-0"
+          }`}
+        >
+          <p className="px-4 pb-1 pt-1.5 text-xs text-[#737373]">{formatTime(message.createdAt)}</p>
+          {message.body && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                void copyText();
+              }}
+              className={menuItem}
             >
+              Copy <Copy size={16} />
+            </button>
+          )}
+          {isMine && message.kind === "text" && (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={!canEdit}
+                title={canEdit ? undefined : "Messages can be edited for 15 minutes after sending"}
+                onClick={() => {
+                  setMenuOpen(false);
+                  onEdit();
+                }}
+                className={menuItem}
+              >
+                Edit <Pencil size={16} />
+              </button>
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
                   setMenuOpen(false);
-                  onReply();
+                  onDelete();
                 }}
-                className={menuItem}
+                className={`${menuItem} text-[#ed4956]`}
               >
-                <Reply size={14} /> Reply
+                Unsend <Trash2 size={16} />
               </button>
-              {message.body && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    void copyText();
-                  }}
-                  className={menuItem}
-                >
-                  <Copy size={14} /> Copy text
-                </button>
-              )}
-              {isMine && (
-                <>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={!canEdit}
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onEdit();
-                    }}
-                    title={canEdit ? undefined : "Messages can be edited for 15 minutes after sending"}
-                    className={menuItem}
-                  >
-                    <Pencil size={14} /> Edit
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onDelete();
-                    }}
-                    className={`${menuItem} text-[#a3463d] hover:bg-[#fbf1ef]`}
-                  >
-                    <Trash2 size={14} /> Delete
-                  </button>
-                </>
-              )}
-            </div>
+            </>
           )}
         </div>
       )}
+    </div>
+  );
 
-      <div
-        className={`relative max-w-[82%] rounded-[1.35rem] px-3.5 py-2.5 text-[14.5px] leading-6 shadow-sm sm:max-w-[70%] ${
-          isMine
-            ? "rounded-br-md bg-[#2f3b31] text-white"
-            : "rounded-bl-md bg-white text-[#2f312d]"
-        } ${isBeingEdited ? "ring-2 ring-[#c49a62] ring-offset-2 ring-offset-[#f3f1ea]" : ""}`}
-      >
+  return (
+    <div
+      id={`message-${message.id}`}
+      className={`group flex items-end gap-2 ${isMine ? "justify-end" : "justify-start"} ${isLastInGroup ? "mb-2" : "mb-0.5"}`}
+    >
+      {!isMine && (
+        <span className="w-7 shrink-0">
+          {isLastInGroup && <ChatAvatar user={other} size="xs" />}
+        </span>
+      )}
+
+      <div className={`flex max-w-[78%] flex-col sm:max-w-[60%] ${isMine ? "items-end" : "items-start"}`}>
+        {quoted && !isDeleted && (
+          <button
+            type="button"
+            onClick={onJumpToQuoted}
+            className={`mb-0.5 max-w-full text-left ${isMine ? "items-end" : ""}`}
+          >
+            <span className="mb-1 block px-1 text-[11px] text-[#737373]">
+              {isMine ? "You replied" : `${other.name.split(" ")[0]} replied`}
+              {quoted.authorName ? ` to ${quoted.authorName === "You" ? (isMine ? "yourself" : "you") : quoted.authorName.split(" ")[0]}` : ""}
+            </span>
+            <span className="line-clamp-2 block rounded-[18px] bg-[#f5f5f5] px-3 py-2 text-[13px] text-[#737373]">
+              {quoted.text}
+            </span>
+          </button>
+        )}
+
         {isDeleted ? (
-          <p className={`italic ${isMine ? "text-white/70" : "text-[#8b9088]"}`}>
-            This message was deleted
+          <p className={`${r} border border-[#dbdbdb] px-3.5 py-2 text-[14px] italic text-[#737373]`}>
+            {isMine ? "You unsent a message" : "Message unsent"}
           </p>
         ) : (
           <>
-            {quoted && (
-              <button
-                type="button"
-                onClick={onJumpToQuoted}
-                className={`-mx-1 mb-1.5 block w-[calc(100%+0.5rem)] rounded-xl border-l-[3px] px-2.5 py-1.5 text-left text-xs ${
-                  isMine
-                    ? "border-[#9fd3ae] bg-white/10 text-white/80"
-                    : "border-[#7f9a82] bg-[#f1f3ee] text-[#5c645a]"
-                }`}
-              >
-                <span className={`block font-semibold ${isMine ? "text-[#c8ead1]" : "text-[#3f5a42]"}`}>
-                  {quoted.authorName}
-                </span>
-                <span className="line-clamp-2">{quoted.text}</span>
-              </button>
-            )}
             {images.length > 0 && (
-              <div
-                className={`-mx-1.5 -mt-1 mb-1.5 grid gap-1 overflow-hidden rounded-2xl ${
-                  images.length === 1 ? "grid-cols-1" : "grid-cols-2"
-                }`}
-              >
+              <div className={`mb-0.5 grid gap-0.5 overflow-hidden rounded-[18px] ${images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
                 {images.map((image) => (
                   <button
                     key={image.id}
                     type="button"
                     onClick={() => onOpenImage(image)}
-                    aria-label={`Open photo ${image.name}`}
-                    className="block overflow-hidden bg-black/5"
+                    aria-label="Open photo"
+                    className="block overflow-hidden bg-[#efefef]"
                   >
-                    <img
-                      src={image.url}
-                      alt={image.name}
-                      className={`w-full object-cover transition duration-300 hover:scale-[1.03] ${
-                        images.length === 1 ? "max-h-72" : "h-32 sm:h-36"
-                      }`}
-                    />
+                    {image.url ? (
+                      <img
+                        src={image.url}
+                        alt=""
+                        className={`w-full object-cover ${images.length === 1 ? "max-h-80 min-w-48" : "h-36 w-36 sm:h-40 sm:w-40"} ${
+                          message.pending ? "opacity-60" : ""
+                        }`}
+                      />
+                    ) : (
+                      <span className="block h-36 w-36" />
+                    )}
                   </button>
                 ))}
               </div>
             )}
-            {message.body && <p className="whitespace-pre-wrap break-words">{message.body}</p>}
+            {message.body && (
+              <p
+                className={`${r} ${corners} whitespace-pre-wrap break-words px-3.5 py-2 text-[15px] leading-[1.35] ${
+                  isMine ? "bg-[#3797f0] text-white" : "bg-[#efefef] text-black"
+                } ${message.pending === "sending" ? "opacity-70" : ""} ${
+                  isBeingEdited ? "ring-2 ring-[#ffbf47] ring-offset-2" : ""
+                }`}
+              >
+                {message.body}
+              </p>
+            )}
           </>
         )}
 
-        <p
-          className={`mt-1 flex items-center justify-end gap-1 text-[11px] ${
-            isMine ? "text-white/65" : "text-[#8b9088]"
-          }`}
-        >
-          {copied && <span>Copied ·</span>}
-          {message.editedAt && !isDeleted && <span>edited ·</span>}
-          <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
-          {isMine && !isDeleted && <MessageStatus status={message.status} />}
-        </p>
+        {(message.editedAt && !isDeleted) || copied || message.kind === "greeting" ? (
+          <p className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-[#737373]">
+            {message.kind === "greeting" && <span>Automatic greeting</span>}
+            {message.editedAt && !isDeleted && <span>Edited</span>}
+            {copied && <span>Copied</span>}
+          </p>
+        ) : null}
       </div>
+
+      {actions}
     </div>
   );
-}
-
-function MessageStatus({ status }: { status: ChatMessage["status"] }) {
-  if (status === "sending") return <Clock size={12} aria-label="Sending" />;
-  if (status === "sent") return <Check size={13} aria-label="Sent" />;
-  return <CheckCheck size={14} className="text-[#9fd3ae]" aria-label="Read" />;
 }

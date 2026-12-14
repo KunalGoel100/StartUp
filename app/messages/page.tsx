@@ -1,34 +1,55 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import SiteHeader from "@/components/SiteHeader";
 import ConversationList from "@/components/chat/ConversationList";
 import ChatWindow from "@/components/chat/ChatWindow";
+import type { SendResult } from "@/components/chat/MessageComposer";
+import { supabase } from "@/lib/supabase";
+import type { ChatConversation, ChatMessage } from "@/lib/chat";
 import {
-  createDemoData,
-  DEMO_AUTO_REPLIES,
-  DEMO_ME_ID,
-  type ChatConversation,
-  type ChatMessage,
-} from "@/lib/chat";
+  blockUser,
+  deleteMessage,
+  describeChatError,
+  editMessage,
+  getCurrentUserId,
+  loadInbox,
+  loadMessages,
+  markConversationRead,
+  reportConversation,
+  sendMessage,
+  startConversation,
+  toChatMessages,
+  unblockUser,
+  type MessageRow,
+} from "@/lib/chat-api";
 
-// DEMO MODE: everything on this page runs in the browser with sample data so
-// the interface can be reviewed. Nothing is saved or sent to anyone yet.
-// The Supabase version will replace the handlers below (send / edit / delete /
-// upload / presence) with real database, storage and realtime calls.
+type Status = "loading" | "signed-out" | "ready" | "error";
 
 export default function MessagesPage() {
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<Status>("loading");
+  const [pageError, setPageError] = useState("");
+  const [myId, setMyId] = useState<string | null>(null);
+  const [myName, setMyName] = useState("Messages");
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const timers = useRef<number[]>([]);
-  const objectUrls = useRef<string[]>([]);
-  const replyIndex = useRef(0);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [typingIn, setTypingIn] = useState<Set<string>>(new Set());
+  const [otherInChat, setOtherInChat] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
   const activeIdRef = useRef<string | null>(null);
   activeIdRef.current = activeId;
+  const myIdRef = useRef<string | null>(null);
+  myIdRef.current = myId;
+  const chatChannel = useRef<RealtimeChannel | null>(null);
+  const lastTypingSent = useRef(0);
+  const typingTimers = useRef(new Map<string, number>());
+  const inboxRefreshTimer = useRef<number | null>(null);
 
   // The site header is fixed and its height changes with screen width,
   // so measure it and size the chat to fill the rest of the screen.
@@ -43,254 +64,318 @@ export default function MessagesPage() {
     return () => observer.disconnect();
   }, []);
 
-  const later = useCallback((fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, ms));
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
   }, []);
 
-  // Load demo data after mount (times depend on the viewer's clock).
-  useEffect(() => {
-    const demo = createDemoData();
-    let convs = demo.conversations;
-    let openId: string | null = window.matchMedia("(min-width: 768px)").matches
-      ? convs[0]?.id ?? null
-      : null;
-
-    // Arriving from a dress page: /messages?dress=…&title=…&seller=…&size=…
-    const params = new URLSearchParams(window.location.search);
-    const dressId = params.get("dress");
-    if (dressId) {
-      const title = params.get("title") || "this dress";
-      const size = params.get("size");
-      const existing = convs.find((c) => c.dress?.id === dressId);
-      if (existing) {
-        openId = existing.id;
-      } else {
-        const newConversation: ChatConversation = {
-          id: `c-${dressId}`,
-          otherUser: {
-            id: `u-${dressId}`,
-            name: params.get("seller") || "The maker",
-            isOnline: true,
-            lastSeenAt: null,
-          },
-          dress: {
-            id: dressId,
-            title,
-            price: params.get("price") || "",
-            imageUrl: params.get("image"),
-          },
-          unreadCount: 0,
-          isTyping: false,
-        };
-        convs = [newConversation, ...convs];
-        openId = newConversation.id;
-      }
-      setDraft(`Hi! I'm interested in “${title}”${size ? ` in size ${size}` : ""}. `);
+  const refreshInbox = useCallback(async () => {
+    try {
+      const inbox = await loadInbox();
+      setConversations((current) => {
+        // Keep the open chat marked as read while you're looking at it.
+        return inbox.map((c) => (c.id === activeIdRef.current ? { ...c, unreadCount: 0 } : c)).concat(
+          current.filter((c) => c.id === activeIdRef.current && !inbox.some((i) => i.id === c.id))
+        );
+      });
+    } catch (error) {
+      console.error(error);
     }
+  }, []);
 
-    setConversations(convs);
-    setMessages(demo.messages);
-    setActiveId(openId);
-    setReady(true);
+  const scheduleInboxRefresh = useCallback(() => {
+    if (inboxRefreshTimer.current) window.clearTimeout(inboxRefreshTimer.current);
+    inboxRefreshTimer.current = window.setTimeout(() => void refreshInbox(), 400);
+  }, [refreshInbox]);
 
-    const pendingTimers = timers.current;
-    const urls = objectUrls.current;
+  // 1. Who am I, and open the chat for ?dress=… or ?c=…
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const userId = await getCurrentUserId();
+      if (cancelled) return;
+      if (!userId) {
+        setStatus("signed-out");
+        return;
+      }
+      setMyId(userId);
+
+      const { data: me } = await supabase.from("profiles").select("name").eq("id", userId).maybeSingle();
+      if (me?.name) setMyName(me.name);
+
+      const params = new URLSearchParams(window.location.search);
+      let openId = params.get("c");
+      const dressId = params.get("dress");
+      if (dressId) {
+        try {
+          openId = await startConversation(dressId);
+        } catch (error) {
+          setPageError(describeChatError(error).message);
+        }
+      }
+      if (dressId || params.get("c")) window.history.replaceState(null, "", "/messages");
+
+      try {
+        const inbox = await loadInbox();
+        if (cancelled) return;
+        setConversations(inbox);
+        if (!openId && window.matchMedia("(min-width: 768px)").matches) openId = inbox[0]?.id ?? null;
+        setActiveId(openId);
+        setStatus("ready");
+      } catch (error) {
+        console.error(error);
+        setPageError(describeChatError(error).message);
+        setStatus("error");
+      }
+    })();
     return () => {
-      pendingTimers.forEach((t) => window.clearTimeout(t));
-      urls.forEach((url) => URL.revokeObjectURL(url));
+      cancelled = true;
     };
   }, []);
 
-  // Opening a conversation remembers where the unread messages start
-  // (for the "New messages" line) and then marks it as read.
-  const [firstUnreadId, setFirstUnreadId] = useState<string | null>(null);
+  // 2. Live updates for all my chats (the database only sends rows I'm allowed to see).
   useEffect(() => {
-    if (!activeId) return;
-    const conversation = conversations.find((c) => c.id === activeId);
-    const unread = conversation?.unreadCount ?? 0;
-    if (unread > 0) {
-      const theirs = messages.filter((m) => m.conversationId === activeId && m.senderId !== DEMO_ME_ID);
-      setFirstUnreadId(theirs[theirs.length - unread]?.id ?? null);
-    } else {
-      setFirstUnreadId(null);
-    }
-    setConversations((current) =>
-      current.map((c) => (c.id === activeId && c.unreadCount ? { ...c, unreadCount: 0 } : c))
-    );
+    if (!myId) return;
+    const channel = supabase
+      .channel(`inbox:${myId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, async (payload) => {
+        const row = (payload.new ?? {}) as MessageRow;
+        if (!row.id) return;
+        if (row.conversation_id === activeIdRef.current) {
+          const [message] = await toChatMessages([row]);
+          setMessages((current) => {
+            const exists = current.some((m) => m.id === message.id);
+            return exists ? current.map((m) => (m.id === message.id ? message : m)) : [...current, message];
+          });
+          if (row.sender_id !== myIdRef.current) {
+            void markConversationRead(row.conversation_id);
+            clearTyping(row.conversation_id);
+          }
+        } else if (row.sender_id !== myIdRef.current) {
+          clearTyping(row.conversation_id);
+        }
+        scheduleInboxRefresh();
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversations" }, () => {
+        scheduleInboxRefresh();
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId, ready]);
+  }, [myId, scheduleInboxRefresh]);
 
-  const lastMessages = useMemo(() => {
-    const result: Record<string, ChatMessage | undefined> = {};
-    for (const message of messages) result[message.conversationId] = message;
-    return result;
-  }, [messages]);
+  function clearTyping(conversationId: string) {
+    const timer = typingTimers.current.get(conversationId);
+    if (timer) window.clearTimeout(timer);
+    typingTimers.current.delete(conversationId);
+    setTypingIn((current) => {
+      if (!current.has(conversationId)) return current;
+      const next = new Set(current);
+      next.delete(conversationId);
+      return next;
+    });
+  }
+
+  // 3. Open a chat: load its messages, mark it read, join its private channel
+  //    for "typing…" and "Active now".
+  useEffect(() => {
+    if (!activeId || !myId) {
+      setMessages([]);
+      return;
+    }
+    let cancelled = false;
+    setMessagesLoading(true);
+    setMessages([]);
+    setOtherInChat(false);
+    loadMessages(activeId)
+      .then((loaded) => {
+        if (!cancelled) setMessages(loaded);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
+        if (!cancelled) setMessagesLoading(false);
+      });
+    void markConversationRead(activeId);
+    setConversations((current) => current.map((c) => (c.id === activeId ? { ...c, unreadCount: 0 } : c)));
+
+    let channel: RealtimeChannel | null = null;
+    (async () => {
+      await supabase.realtime.setAuth();
+      if (cancelled) return;
+      channel = supabase.channel(`chat:${activeId}`, {
+        config: { private: true, presence: { key: myId }, broadcast: { self: false } },
+      });
+      channel
+        .on("presence", { event: "sync" }, () => {
+          const state = channel!.presenceState();
+          setOtherInChat(Object.keys(state).some((key) => key !== myId));
+        })
+        .on("broadcast", { event: "typing" }, ({ payload }) => {
+          const conversationId = activeId;
+          if (payload?.userId === myId) return;
+          setTypingIn((current) => new Set(current).add(conversationId));
+          const old = typingTimers.current.get(conversationId);
+          if (old) window.clearTimeout(old);
+          typingTimers.current.set(
+            conversationId,
+            window.setTimeout(() => clearTyping(conversationId), 4000)
+          );
+        })
+        .subscribe(async (state) => {
+          if (state === "SUBSCRIBED") await channel!.track({ online_at: new Date().toISOString() });
+        });
+      chatChannel.current = channel;
+    })();
+
+    return () => {
+      cancelled = true;
+      chatChannel.current = null;
+      if (channel) void supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, myId]);
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
-  const activeMessages = useMemo(
-    () => messages.filter((m) => m.conversationId === activeId),
-    [messages, activeId]
-  );
 
-  const patchConversation = useCallback((id: string, patch: Partial<ChatConversation>) => {
-    setConversations((current) => current.map((c) => (c.id === id ? { ...c, ...patch } : c)));
-  }, []);
+  function handleTyping() {
+    const nowMs = Date.now();
+    if (nowMs - lastTypingSent.current < 2500 || !chatChannel.current) return;
+    lastTypingSent.current = nowMs;
+    void chatChannel.current.send({ type: "broadcast", event: "typing", payload: { userId: myId } });
+  }
 
-  const patchOtherUser = useCallback((id: string, patch: Partial<ChatConversation["otherUser"]>) => {
-    setConversations((current) =>
-      current.map((c) => (c.id === id ? { ...c, otherUser: { ...c.otherUser, ...patch } } : c))
-    );
-  }, []);
-
-  // Demo only: pretend the other person reads the message and answers.
-  const simulateReply = useCallback(
-    (conversationId: string) => {
-      const conversation = conversations.find((c) => c.id === conversationId);
-      if (conversation?.blockedByMe) return;
-      const wasOnline = conversation?.otherUser.isOnline ?? true;
-      const comeOnlineDelay = wasOnline ? 0 : 2500;
-
-      if (!wasOnline) later(() => patchOtherUser(conversationId, { isOnline: true, lastSeenAt: null }), comeOnlineDelay);
-
-      later(() => {
-        setMessages((current) =>
-          current.map((m) =>
-            m.conversationId === conversationId && m.senderId === DEMO_ME_ID && m.status !== "sending"
-              ? { ...m, status: "read" }
-              : m
-          )
-        );
-        patchConversation(conversationId, { isTyping: true });
-      }, comeOnlineDelay + 1200);
-
-      later(() => {
-        const body = DEMO_AUTO_REPLIES[replyIndex.current++ % DEMO_AUTO_REPLIES.length];
-        setMessages((current) => [
-          ...current,
-          {
-            id: crypto.randomUUID(),
-            conversationId,
-            senderId: conversation?.otherUser.id ?? "other",
-            body,
-            attachments: [],
-            createdAt: new Date().toISOString(),
-            editedAt: null,
-            deletedAt: null,
-            status: "sent",
-          },
-        ]);
-        setConversations((current) =>
-          current.map((c) =>
-            c.id === conversationId
-              ? {
-                  ...c,
-                  isTyping: false,
-                  // A reply in a chat you are not looking at shows as unread.
-                  unreadCount: c.id === activeIdRef.current ? 0 : c.unreadCount + 1,
-                }
-              : c
-          )
-        );
-      }, comeOnlineDelay + 3600);
-    },
-    [conversations, later, patchConversation, patchOtherUser]
-  );
-
-  function handleSend(body: string, files: File[], replyToId: string | null) {
-    if (!activeId) return;
-    const attachments = files.map((file) => {
-      const url = URL.createObjectURL(file);
-      objectUrls.current.push(url);
-      return { id: crypto.randomUUID(), url, name: file.name };
-    });
-    const id = crypto.randomUUID();
+  async function handleSend(body: string, files: File[], replyToId: string | null): Promise<SendResult> {
+    if (!activeId || !myId) return { ok: false, message: "Please sign in again." };
+    const tempId = `temp-${crypto.randomUUID()}`;
+    const previews = files.map((file) => ({ id: tempId + file.name, url: URL.createObjectURL(file), name: file.name }));
     setMessages((current) => [
       ...current,
       {
-        id,
+        id: tempId,
         conversationId: activeId,
-        senderId: DEMO_ME_ID,
+        senderId: myId,
         body,
-        attachments,
+        attachments: previews,
         createdAt: new Date().toISOString(),
         editedAt: null,
         deletedAt: null,
-        status: "sending",
         replyToId,
+        kind: "text",
+        pending: "sending",
       },
     ]);
-    setDraft("");
-    later(
-      () => setMessages((current) => current.map((m) => (m.id === id ? { ...m, status: "sent" } : m))),
-      attachments.length ? 900 : 400
-    );
-    simulateReply(activeId);
+    try {
+      const saved = await sendMessage({ conversationId: activeId, myId, body, files, replyToId });
+      setMessages((current) => {
+        const withoutTemp = current.filter((m) => m.id !== tempId);
+        return withoutTemp.some((m) => m.id === saved.id) ? withoutTemp : [...withoutTemp, saved];
+      });
+      scheduleInboxRefresh();
+      return { ok: true };
+    } catch (error) {
+      setMessages((current) => current.filter((m) => m.id !== tempId));
+      const described = describeChatError(error);
+      return { ok: false, safety: described.safety, message: described.message };
+    } finally {
+      previews.forEach((p) => URL.revokeObjectURL(p.url));
+    }
   }
 
-  function handleEdit(messageId: string, body: string) {
-    setMessages((current) =>
-      current.map((m) => (m.id === messageId ? { ...m, body, editedAt: new Date().toISOString() } : m))
-    );
+  async function handleEdit(messageId: string, body: string): Promise<SendResult> {
+    try {
+      await editMessage(messageId, body);
+      setMessages((current) =>
+        current.map((m) => (m.id === messageId ? { ...m, body, editedAt: new Date().toISOString() } : m))
+      );
+      return { ok: true };
+    } catch (error) {
+      const described = describeChatError(error);
+      return { ok: false, safety: described.safety, message: described.message };
+    }
   }
 
-  function handleDelete(messageId: string) {
-    setMessages((current) =>
-      current.map((m) =>
-        m.id === messageId ? { ...m, body: "", attachments: [], deletedAt: new Date().toISOString() } : m
-      )
-    );
+  async function handleDelete(messageId: string) {
+    try {
+      await deleteMessage(messageId);
+      setMessages((current) =>
+        current.map((m) =>
+          m.id === messageId ? { ...m, body: "", attachments: [], deletedAt: new Date().toISOString() } : m
+        )
+      );
+      scheduleInboxRefresh();
+    } catch (error) {
+      window.alert(describeChatError(error).message);
+    }
   }
 
-  function handleToggleBlock() {
-    if (!activeId) return;
-    setConversations((current) =>
-      current.map((c) =>
-        c.id === activeId ? { ...c, blockedByMe: !c.blockedByMe, isTyping: false } : c
-      )
-    );
+  async function handleToggleBlock() {
+    if (!active || !myId) return;
+    try {
+      if (active.blockedByMe) await unblockUser(myId, active.otherUser.id);
+      else await blockUser(myId, active.otherUser.id);
+      setConversations((current) =>
+        current.map((c) => (c.otherUser.id === active.otherUser.id ? { ...c, blockedByMe: !active.blockedByMe } : c))
+      );
+    } catch (error) {
+      window.alert(describeChatError(error).message);
+    }
   }
 
-  // Demo only: the real version saves the report for the safety team to review.
-  const [reports, setReports] = useState<{ conversationId: string; reason: string; details: string }[]>([]);
-  function handleReport(reason: string, details: string) {
-    if (!activeId) return;
-    setReports((current) => [...current, { conversationId: activeId, reason, details }]);
+  async function handleReport(reason: string, details: string) {
+    if (!activeId) return false;
+    try {
+      await reportConversation(activeId, reason, details);
+      return true;
+    } catch (error) {
+      console.error(error);
+      return false;
+    }
   }
-  void reports;
-
-  const totalUnread = conversations.reduce((sum, c) => sum + c.unreadCount, 0);
 
   return (
     <>
       <SiteHeader />
       <main
         style={{ "--header-h": `${headerHeight}px` } as React.CSSProperties}
-        className="bg-[#f8f7f3] px-0 pb-0 pt-[var(--header-h)] text-[#252823] sm:px-4 sm:pb-4 sm:pt-[calc(var(--header-h)+0.75rem)] lg:px-8"
+        className="bg-[#fafafa] px-0 pb-0 pt-[var(--header-h)] text-black sm:px-4 sm:pb-4 sm:pt-[calc(var(--header-h)+0.75rem)] lg:px-8"
       >
-        <div className="mx-auto mb-2 hidden h-6 max-w-6xl items-center justify-between px-1 md:flex">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
-            Inbox{totalUnread > 0 ? ` · ${totalUnread} unread` : ""}
-          </p>
-          <p className="rounded-full border border-[#e8dcc6] bg-[#fbf6ec] px-3 py-1 text-[11px] text-[#8a6d3f]">
-            Preview with demo data. Messages aren’t saved yet
-          </p>
-        </div>
+        <div className="mx-auto grid h-[calc(100dvh-var(--header-h))] max-w-6xl overflow-hidden border-[#dbdbdb] bg-white sm:h-[calc(100dvh-var(--header-h)-1.75rem)] sm:rounded-xl sm:border md:grid-cols-[minmax(300px,380px)_1fr]">
+          {status === "loading" && (
+            <div className="col-span-full flex items-center justify-center text-sm text-[#737373]">Loading messages…</div>
+          )}
 
-        <div className="mx-auto grid h-[calc(100dvh-var(--header-h))] max-w-6xl overflow-hidden border-black/5 bg-white sm:h-[calc(100dvh-var(--header-h)-1.75rem)] sm:rounded-[1.75rem] sm:border sm:shadow-[0_20px_60px_rgba(42,49,39,0.07)] md:h-[calc(100dvh-var(--header-h)-3.75rem)] md:grid-cols-[minmax(280px,340px)_1fr]">
-          {!ready ? (
-            <div className="col-span-full flex items-center justify-center text-sm text-[#71786e]">
-              Loading messages…
-            </div>
-          ) : (
+          {status === "signed-out" && (
+            <CenteredMessage
+              title="Log in to see your messages"
+              text="Chat privately with makers about sizes, fabric and custom changes."
+              action={{ href: "/login", label: "Log in" }}
+            />
+          )}
+
+          {status === "error" && (
+            <CenteredMessage
+              title="Messages couldn't be loaded"
+              text={pageError || "Please refresh the page to try again."}
+            />
+          )}
+
+          {status === "ready" && myId && (
             <>
-              <aside
-                className={`min-h-0 border-r border-black/5 ${active ? "hidden md:block" : "block"}`}
-              >
+              <aside className={`min-h-0 border-r border-[#dbdbdb] ${active ? "hidden md:block" : "block"}`}>
+                {pageError && (
+                  <p role="alert" className="mx-4 mt-4 rounded-lg bg-[#fff1f2] px-3 py-2 text-sm text-[#b4232f]">
+                    {pageError}
+                  </p>
+                )}
                 <ConversationList
                   conversations={conversations}
-                  lastMessages={lastMessages}
                   activeId={activeId}
-                  myId={DEMO_ME_ID}
+                  myId={myId}
+                  myName={myName}
+                  typingIn={typingIn}
+                  now={now}
                   onSelect={setActiveId}
                 />
               </aside>
@@ -299,25 +384,27 @@ export default function MessagesPage() {
                 {active ? (
                   <ChatWindow
                     conversation={active}
-                    messages={activeMessages}
-                    myId={DEMO_ME_ID}
-                    initialDraft={draft}
+                    messages={messages}
+                    loading={messagesLoading}
+                    myId={myId}
+                    now={now}
+                    otherIsTyping={typingIn.has(active.id)}
+                    otherInChat={otherInChat}
                     onBack={() => setActiveId(null)}
                     onSend={handleSend}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
                     onReport={handleReport}
                     onToggleBlock={handleToggleBlock}
-                    firstUnreadId={firstUnreadId}
+                    onTyping={handleTyping}
                   />
                 ) : (
-                  <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#f3f1ea] p-8 text-center">
-                    <MessageCircle size={34} className="text-[#a5ab9f]" />
-                    <p className="text-lg font-medium text-[#2f312d]">Your conversations</p>
-                    <p className="max-w-xs text-sm text-[#71786e]">
-                      Pick a conversation to chat with a maker about sizes, fabric or custom changes.
-                    </p>
-                  </div>
+                  <CenteredMessage
+                    icon
+                    title="Your messages"
+                    text="Send private messages to a maker about a dress you love."
+                    action={{ href: "/#discover", label: "Browse dresses" }}
+                  />
                 )}
               </section>
             </>
@@ -325,5 +412,37 @@ export default function MessagesPage() {
         </div>
       </main>
     </>
+  );
+}
+
+function CenteredMessage({
+  icon,
+  title,
+  text,
+  action,
+}: {
+  icon?: boolean;
+  title: string;
+  text: string;
+  action?: { href: string; label: string };
+}) {
+  return (
+    <div className="col-span-full flex h-full flex-col items-center justify-center gap-2 p-8 text-center">
+      {icon && (
+        <span className="mb-2 flex h-24 w-24 items-center justify-center rounded-full border-2 border-black">
+          <MessageCircle size={46} strokeWidth={1.4} />
+        </span>
+      )}
+      <p className="text-xl font-normal text-black">{title}</p>
+      <p className="max-w-xs text-sm text-[#737373]">{text}</p>
+      {action && (
+        <Link
+          href={action.href}
+          className="mt-3 rounded-lg bg-[#0095f6] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1877f2]"
+        >
+          {action.label}
+        </Link>
+      )}
+    </div>
   );
 }

@@ -1,27 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ImagePlus, Pencil, Reply, SendHorizontal, ShieldAlert, X } from "lucide-react";
-import {
-  MAX_IMAGE_BYTES,
-  MAX_IMAGES_PER_MESSAGE,
-  QUICK_REPLIES,
-  type ChatMessage,
-} from "@/lib/chat";
+import { ImageIcon, ShieldAlert, X } from "lucide-react";
+import { MAX_IMAGE_BYTES, MAX_IMAGES_PER_MESSAGE, type ChatMessage } from "@/lib/chat";
 import { describeFindings, findPersonalInfo, stripImageMetadata } from "@/lib/chat-safety";
 
 type PendingImage = { id: string; file: File; previewUrl: string };
+
+export type SendResult = { ok: true } | { ok: false; safety?: string; message: string };
 
 const MAX_LENGTH = 2000;
 
 type MessageComposerProps = {
   editingMessage: ChatMessage | null;
   replyingTo: { message: ChatMessage; authorName: string } | null;
-  initialDraft?: string;
-  showQuickReplies?: boolean;
   blockedNotice?: string | null;
-  onSend: (body: string, files: File[], replyToId: string | null) => void;
-  onSaveEdit: (body: string) => void;
+  onSend: (body: string, files: File[], replyToId: string | null) => Promise<SendResult>;
+  onSaveEdit: (body: string) => Promise<SendResult>;
   onCancelEdit: () => void;
   onCancelReply: () => void;
   onUnblock?: () => void;
@@ -31,8 +26,6 @@ type MessageComposerProps = {
 export default function MessageComposer({
   editingMessage,
   replyingTo,
-  initialDraft = "",
-  showQuickReplies = false,
   blockedNotice = null,
   onSend,
   onSaveEdit,
@@ -41,11 +34,11 @@ export default function MessageComposer({
   onUnblock,
   onTyping,
 }: MessageComposerProps) {
-  const [text, setText] = useState(initialDraft);
+  const [text, setText] = useState("");
   const [images, setImages] = useState<PendingImage[]>([]);
   const [error, setError] = useState("");
   const [safetyWarning, setSafetyWarning] = useState("");
-  const [preparingImages, setPreparingImages] = useState(false);
+  const [busy, setBusy] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const draftBeforeEdit = useRef("");
@@ -55,15 +48,13 @@ export default function MessageComposer({
     if (editingMessage) {
       draftBeforeEdit.current = text;
       setText(editingMessage.body);
-      setError("");
-      setSafetyWarning("");
       focusAtEnd();
     } else {
       setText(draftBeforeEdit.current);
       draftBeforeEdit.current = "";
-      setSafetyWarning("");
-      setError("");
     }
+    setError("");
+    setSafetyWarning("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editingMessage?.id]);
 
@@ -71,20 +62,15 @@ export default function MessageComposer({
     if (replyingTo) focusAtEnd();
   }, [replyingTo?.message.id]);
 
-  useEffect(() => {
-    setText(initialDraft);
-  }, [initialDraft]);
-
   // Grow the text box with its content (up to ~5 lines).
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
-    el.style.overflowY = el.scrollHeight > 140 ? "auto" : "hidden";
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+    el.style.overflowY = el.scrollHeight > 120 ? "auto" : "hidden";
   }, [text]);
 
-  // Free preview memory when the box unmounts.
   const imagesRef = useRef(images);
   imagesRef.current = images;
   useEffect(() => () => imagesRef.current.forEach((image) => URL.revokeObjectURL(image.previewUrl)), []);
@@ -103,15 +89,11 @@ export default function MessageComposer({
     const picked: File[] = [];
     for (const file of Array.from(fileList)) {
       if (!file.type.startsWith("image/")) {
-        setError("Only pictures can be attached.");
-        continue;
-      }
-      if (file.size > MAX_IMAGE_BYTES * 4) {
-        setError(`“${file.name}” is too large.`);
+        setError("Only pictures can be sent.");
         continue;
       }
       if (images.length + picked.length >= MAX_IMAGES_PER_MESSAGE) {
-        setError(`You can attach up to ${MAX_IMAGES_PER_MESSAGE} pictures per message.`);
+        setError(`You can send up to ${MAX_IMAGES_PER_MESSAGE} pictures at once.`);
         break;
       }
       picked.push(file);
@@ -119,14 +101,14 @@ export default function MessageComposer({
     if (!picked.length) return;
 
     // Remove hidden location/camera details and shrink big photos.
-    setPreparingImages(true);
+    setBusy(true);
     const cleaned = await Promise.all(picked.map((file) => stripImageMetadata(file)));
-    setPreparingImages(false);
+    setBusy(false);
 
     const accepted: PendingImage[] = [];
     for (const file of cleaned) {
       if (file.size > MAX_IMAGE_BYTES) {
-        setError(`“${file.name}” is larger than 5 MB.`);
+        setError("That picture is larger than 5 MB.");
         continue;
       }
       accepted.push({ id: crypto.randomUUID(), file, previewUrl: URL.createObjectURL(file) });
@@ -142,7 +124,8 @@ export default function MessageComposer({
     });
   }
 
-  function submit() {
+  async function submit() {
+    if (busy) return;
     const body = text.trim();
     setError("");
 
@@ -154,25 +137,41 @@ export default function MessageComposer({
     setSafetyWarning("");
 
     if (editingMessage) {
-      if (!body) {
-        setError("A message can't be empty. Use Delete to remove it.");
-        return;
-      }
-      onSaveEdit(body);
+      if (!body) return;
+      setBusy(true);
+      const result = await onSaveEdit(body);
+      setBusy(false);
+      if (!result.ok) showFailure(result);
       return;
     }
+
     if (!body && images.length === 0) return;
-    onSend(body, images.map((image) => image.file), replyingTo?.message.id ?? null);
+    const files = images.map((image) => image.file);
+    const sentImages = images;
+    // Clear right away (Instagram-style); restore if sending fails.
     setText("");
     setImages([]);
+    const result = await onSend(body, files, replyingTo?.message.id ?? null);
+    if (result.ok) {
+      sentImages.forEach((image) => URL.revokeObjectURL(image.previewUrl));
+    } else {
+      setText(body);
+      setImages(sentImages);
+      showFailure(result);
+    }
+  }
+
+  function showFailure(result: Extract<SendResult, { ok: false }>) {
+    if (result.safety) setSafetyWarning(result.safety);
+    else setError(result.message);
   }
 
   if (blockedNotice) {
     return (
-      <div className="border-t border-black/5 bg-white/80 px-4 py-4 text-center text-sm text-[#6c736a]">
+      <div className="border-t border-[#efefef] px-4 py-4 text-center text-sm text-[#737373]">
         {blockedNotice}{" "}
         {onUnblock && (
-          <button type="button" onClick={onUnblock} className="font-medium text-[#2f3b31] underline underline-offset-4">
+          <button type="button" onClick={onUnblock} className="font-semibold text-[#0095f6] hover:text-[#00376b]">
             Unblock
           </button>
         )}
@@ -180,217 +179,152 @@ export default function MessageComposer({
     );
   }
 
-  const canSubmit =
-    !preparingImages &&
-    (editingMessage ? text.trim().length > 0 : text.trim().length > 0 || images.length > 0);
-  const nearLimit = text.length > MAX_LENGTH - 200;
+  const hasContent = text.trim().length > 0 || (!editingMessage && images.length > 0);
 
   return (
-    <div className="border-t border-black/5 bg-white/80 px-3 pb-3 pt-2 backdrop-blur sm:px-4">
-      {showQuickReplies && !editingMessage && !text && images.length === 0 && (
-        <div className="mb-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Suggested messages">
-          {QUICK_REPLIES.map((reply) => (
-            <button
-              key={reply}
-              type="button"
-              onClick={() => {
-                setText(reply);
-                focusAtEnd();
-              }}
-              className="shrink-0 rounded-full border border-[#dfe3da] bg-white px-3 py-1.5 text-xs text-[#465043] transition hover:border-[#cfd6ca] hover:bg-[#f6f5f0]"
-            >
-              {reply}
-            </button>
-          ))}
+    <div className="px-4 pb-4 pt-2">
+      {(editingMessage || replyingTo) && (
+        <div className="mb-2 flex items-center gap-3 px-1 text-[13px]">
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-black">
+              {editingMessage ? "Editing message" : `Replying to ${replyingTo!.authorName === "You" ? "yourself" : replyingTo!.authorName}`}
+            </p>
+            <p className="truncate text-[#737373]">
+              {editingMessage ? editingMessage.body : replyingTo!.message.body || "Photo"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={editingMessage ? onCancelEdit : onCancelReply}
+            aria-label={editingMessage ? "Cancel editing" : "Cancel reply"}
+            className="rounded-full p-1 text-[#737373] hover:text-black"
+          >
+            <X size={18} />
+          </button>
         </div>
       )}
 
-      {editingMessage && (
-        <ContextBar
-          icon={<Pencil size={15} className="shrink-0 text-[#a17a45]" />}
-          title="Editing message"
-          detail={editingMessage.body}
-          tone="amber"
-          onClose={onCancelEdit}
-          closeLabel="Cancel editing"
-        />
-      )}
-
-      {replyingTo && !editingMessage && (
-        <ContextBar
-          icon={<Reply size={15} className="shrink-0 text-[#4f6b52]" />}
-          title={`Replying to ${replyingTo.authorName}`}
-          detail={replyingTo.message.body || "📷 Photo"}
-          tone="green"
-          onClose={onCancelReply}
-          closeLabel="Cancel reply"
-        />
-      )}
-
       {safetyWarning && (
-        <div role="alert" className="mb-2 flex gap-3 rounded-xl border border-[#efd4cf] bg-[#fbf1ef] px-3 py-2.5 text-sm">
-          <ShieldAlert size={17} className="mt-0.5 shrink-0 text-[#a3463d]" />
+        <div role="alert" className="mb-2 flex gap-3 rounded-2xl bg-[#fff1f2] px-3.5 py-3 text-sm">
+          <ShieldAlert size={18} className="mt-0.5 shrink-0 text-[#ed4956]" />
           <div className="min-w-0 flex-1">
-            <p className="font-medium text-[#8a3b33]">This message looks like it contains {safetyWarning}.</p>
-            <p className="mt-0.5 text-xs leading-5 text-[#9a5d55]">
-              To keep everyone safe, contact details, addresses, outside links and payment details
-              can’t be shared in chat. Your delivery address is shared with the maker securely
-              when you place an order, and payment happens on Atelier Folk.
+            <p className="font-semibold text-[#b4232f]">This message looks like it contains {safetyWarning}.</p>
+            <p className="mt-0.5 text-xs leading-5 text-[#9f3a43]">
+              For everyone’s safety, phone numbers, addresses, outside links and payment details can’t be
+              shared in chat. Your address is shared with the maker securely when you place an order, and
+              payment happens on Atelier Folk.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setSafetyWarning("")}
             aria-label="Dismiss warning"
-            className="self-start rounded-full p-1 text-[#9a5d55] hover:bg-black/5"
+            className="self-start rounded-full p-0.5 text-[#9f3a43] hover:bg-black/5"
           >
             <X size={15} />
           </button>
         </div>
       )}
 
-      {images.length > 0 && !editingMessage && (
-        <ul className="mb-2 flex gap-2 overflow-x-auto pb-1" aria-label="Pictures to send">
-          {images.map((image) => (
-            <li key={image.id} className="relative shrink-0">
-              <img
-                src={image.previewUrl}
-                alt={image.file.name}
-                className="h-20 w-20 rounded-xl object-cover ring-1 ring-black/5"
-              />
-              <button
-                type="button"
-                onClick={() => removeImage(image.id)}
-                aria-label={`Remove ${image.file.name}`}
-                className="absolute -right-1.5 -top-1.5 rounded-full bg-[#2f3b31] p-1 text-white shadow"
-              >
-                <X size={12} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {preparingImages && <p className="mb-2 px-1 text-xs text-[#71786e]">Preparing pictures…</p>}
-
       {error && (
-        <p role="alert" className="mb-2 px-1 text-xs text-[#9a534d]">
+        <p role="alert" className="mb-2 px-2 text-xs text-[#ed4956]">
           {error}
         </p>
       )}
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-        className="flex items-end gap-2"
-      >
-        {!editingMessage && (
-          <>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={(event) => {
-                void addFiles(event.target.files);
-                event.target.value = "";
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              aria-label="Attach pictures"
-              title="Attach pictures (up to 4, 5 MB each). Location data is removed automatically."
-              className="mb-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#596356] transition hover:bg-[#eef0ea] hover:text-[#2f3b31]"
-            >
-              <ImagePlus size={20} />
-            </button>
-          </>
+      <div className="rounded-[22px] border border-[#dbdbdb] px-2 py-1">
+        {images.length > 0 && !editingMessage && (
+          <ul className="flex gap-2 overflow-x-auto px-1.5 pb-1 pt-2" aria-label="Pictures to send">
+            {images.map((image) => (
+              <li key={image.id} className="relative shrink-0">
+                <img src={image.previewUrl} alt="" className="h-16 w-16 rounded-xl object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removeImage(image.id)}
+                  aria-label="Remove picture"
+                  className="absolute -right-1.5 -top-1.5 rounded-full bg-[#262626] p-0.5 text-white"
+                >
+                  <X size={12} />
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
 
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          value={text}
-          maxLength={MAX_LENGTH}
-          onChange={(event) => {
-            setText(event.target.value);
-            if (safetyWarning) setSafetyWarning("");
-            onTyping?.();
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
           }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              submit();
-            }
-            if (event.key === "Escape") {
-              if (editingMessage) onCancelEdit();
-              else if (replyingTo) onCancelReply();
-            }
-          }}
-          placeholder={editingMessage ? "Edit your message" : "Write a message…"}
-          aria-label={editingMessage ? "Edit your message" : "Write a message"}
-          className="max-h-[140px] min-h-[44px] flex-1 resize-none rounded-[1.4rem] border border-[#dfe3da] bg-[#f8f7f3] px-4 py-2.5 text-[14.5px] leading-6 outline-none transition placeholder:text-[#959a94] focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10"
-        />
-
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          aria-label={editingMessage ? "Save changes" : "Send message"}
-          className="mb-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2f3b31] text-white transition-all duration-200 hover:bg-[#3b493c] active:scale-95 disabled:cursor-not-allowed disabled:bg-[#c3c8bf]"
+          className="flex items-end gap-1"
         >
-          {editingMessage ? <Check size={18} strokeWidth={2.4} /> : <SendHorizontal size={18} />}
-        </button>
-      </form>
-      <p className="mt-1.5 flex justify-between gap-3 px-1 text-[11px] text-[#9a9f97]">
-        <span className="hidden sm:inline">Enter to send · Shift + Enter for a new line</span>
-        {nearLimit && (
-          <span className={text.length >= MAX_LENGTH ? "text-[#9a534d]" : ""}>
-            {text.length}/{MAX_LENGTH}
-          </span>
-        )}
-      </p>
-    </div>
-  );
-}
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            value={text}
+            maxLength={MAX_LENGTH}
+            onChange={(event) => {
+              setText(event.target.value);
+              if (safetyWarning) setSafetyWarning("");
+              onTyping?.();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                void submit();
+              }
+              if (event.key === "Escape") {
+                if (editingMessage) onCancelEdit();
+                else if (replyingTo) onCancelReply();
+              }
+            }}
+            placeholder={editingMessage ? "Edit message…" : "Message…"}
+            aria-label={editingMessage ? "Edit message" : "Message"}
+            className="max-h-[120px] min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2 text-[15px] leading-6 text-black outline-none placeholder:text-[#737373]"
+          />
 
-function ContextBar({
-  icon,
-  title,
-  detail,
-  tone,
-  onClose,
-  closeLabel,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  detail: string;
-  tone: "amber" | "green";
-  onClose: () => void;
-  closeLabel: string;
-}) {
-  const styles =
-    tone === "amber"
-      ? { box: "border-[#c49a62] bg-[#faf6ef]", title: "text-[#7d5c30]", detail: "text-[#8b8172]" }
-      : { box: "border-[#7f9a82] bg-[#f1f5ef]", title: "text-[#3f5a42]", detail: "text-[#6c786b]" };
-  return (
-    <div className={`mb-2 flex items-center gap-3 rounded-xl border-l-4 px-3 py-2 text-sm ${styles.box}`}>
-      {icon}
-      <div className="min-w-0 flex-1">
-        <p className={`font-medium ${styles.title}`}>{title}</p>
-        <p className={`truncate text-xs ${styles.detail}`}>{detail}</p>
+          {hasContent ? (
+            <button
+              type="submit"
+              disabled={busy}
+              className="mb-1 px-3 py-1.5 text-sm font-semibold text-[#0095f6] transition hover:text-[#00376b] disabled:opacity-50"
+            >
+              {editingMessage ? "Save" : "Send"}
+            </button>
+          ) : (
+            !editingMessage && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(event) => {
+                    void addFiles(event.target.files);
+                    event.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={busy}
+                  aria-label="Send pictures"
+                  title="Send pictures (up to 4). Location data is removed automatically."
+                  className="mb-1 rounded-full p-2 text-black transition hover:text-[#737373] disabled:opacity-50"
+                >
+                  <ImageIcon size={22} strokeWidth={1.8} />
+                </button>
+              </>
+            )
+          )}
+        </form>
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={closeLabel}
-        className="rounded-full p-1 text-[#8b8172] hover:bg-black/5"
-      >
-        <X size={16} />
-      </button>
+      {text.length > MAX_LENGTH - 200 && (
+        <p className={`mt-1 px-3 text-right text-[11px] ${text.length >= MAX_LENGTH ? "text-[#ed4956]" : "text-[#737373]"}`}>
+          {text.length}/{MAX_LENGTH}
+        </p>
+      )}
     </div>
   );
 }
