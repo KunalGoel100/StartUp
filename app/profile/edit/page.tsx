@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
 
@@ -24,12 +25,10 @@ export default function EditProfilePage() {
   }, []);
 
   async function loadProfile() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getCurrentUser();
 
     if (!user) {
-      router.push("/");
+      router.replace("/login");
       return;
     }
 

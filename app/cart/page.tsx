@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import DressCard from "@/components/DressCard";
+import { getCurrentUser } from "@/lib/auth";
 import {
   CART_UPDATED_EVENT,
   type CartItem,
@@ -79,12 +80,7 @@ export default function CartPage() {
     setError("");
 
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError) throw new Error(userError.message);
+      const user = await getCurrentUser();
 
       if (!user) {
         setIsLoggedIn(false);
@@ -190,12 +186,7 @@ export default function CartPage() {
     setOrderError("");
 
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError) throw new Error(userError.message);
+      const user = await getCurrentUser();
       if (!user) {
         setIsLoggedIn(false);
         throw new Error("Please sign in before placing an order.");
@@ -586,7 +577,7 @@ export default function CartPage() {
                 No other dresses to recommend just yet.
               </p>
             ) : (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {recommendedDresses.map((dress) => (
                   <DressCard key={dress.id} dress={dress} />
                 ))}

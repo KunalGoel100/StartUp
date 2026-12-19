@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, PackageCheck } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
+import { getCurrentUser } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 type SellerOrder = {
@@ -46,12 +47,7 @@ export default function SellerOrdersPage() {
     setError("");
 
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError) throw new Error(userError.message);
+      const user = await getCurrentUser();
       if (!user) {
         setIsLoggedIn(false);
         setOrders([]);

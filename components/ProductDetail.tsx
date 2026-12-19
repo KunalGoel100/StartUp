@@ -4,6 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { addCartItem } from "@/lib/cart";
 import {
+  addWishlistItem,
+  readWishlistDressIds,
+  removeWishlistItem,
+  WISHLIST_UPDATED_EVENT,
+} from "@/lib/wishlist";
+import {
   ArrowLeft,
   ArrowRight,
   ChevronLeft,
@@ -23,10 +29,23 @@ import {
 const viewerButtonMotion =
   "transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98]";
 
+const sizeChartTemplate = [
+  { size: "XS", bust: "80", waist: "64", hips: "88" },
+  { size: "S", bust: "84", waist: "68", hips: "92" },
+  { size: "M", bust: "88", waist: "72", hips: "96" },
+  { size: "L", bust: "94", waist: "78", hips: "102" },
+  { size: "XL", bust: "100", waist: "84", hips: "108" },
+  { size: "XXL", bust: "106", waist: "90", hips: "114" },
+];
+
 export default function ProductDetail({ product }: { product: any }) {
   const [image, setImage] = useState(0);
   const [size, setSize] = useState("");
   const [saved, setSaved] = useState(false);
+  const [updatingWishlist, setUpdatingWishlist] = useState(false);
+  const [wishlistMessage, setWishlistMessage] = useState("");
+  const [wishlistMessageIsError, setWishlistMessageIsError] = useState(false);
+  const [wishlistNeedsLogin, setWishlistNeedsLogin] = useState(false);
   const [cartMessage, setCartMessage] = useState("");
   const [cartMessageIsError, setCartMessageIsError] = useState(false);
   const [cartNeedsLogin, setCartNeedsLogin] = useState(false);
@@ -34,6 +53,31 @@ export default function ProductDetail({ product }: { product: any }) {
 
   // Opens (or starts) the private chat with this dress's maker.
   const chatHref = `/messages?dress=${encodeURIComponent(String(product.id ?? ""))}`;
+
+  useEffect(() => {
+    let active = true;
+
+    const loadSavedState = async () => {
+      try {
+        const savedDressIds = await readWishlistDressIds();
+        if (active) setSaved(savedDressIds.includes(String(product.id)));
+      } catch (error) {
+        console.error("Couldn't load wishlist status:", error);
+        if (active) {
+          setWishlistMessage("We couldn't check your wishlist. Please try again.");
+          setWishlistMessageIsError(true);
+        }
+      }
+    };
+
+    void loadSavedState();
+    window.addEventListener(WISHLIST_UPDATED_EVENT, loadSavedState);
+
+    return () => {
+      active = false;
+      window.removeEventListener(WISHLIST_UPDATED_EVENT, loadSavedState);
+    };
+  }, [product.id]);
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -138,6 +182,39 @@ export default function ProductDetail({ product }: { product: any }) {
       setCartNeedsLogin(message === "Please login first");
     } finally {
       setAddingToCart(false);
+    }
+  };
+
+  const handleToggleWishlist = async () => {
+    setUpdatingWishlist(true);
+    setWishlistMessage("");
+    setWishlistNeedsLogin(false);
+
+    try {
+      if (saved) {
+        await removeWishlistItem(String(product.id));
+        setSaved(false);
+        setWishlistMessage("Removed from your wishlist.");
+      } else {
+        await addWishlistItem(String(product.id));
+        setSaved(true);
+        setWishlistMessage("Saved to your wishlist.");
+      }
+      setWishlistMessageIsError(false);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "We couldn't update your wishlist. Please try again.";
+      setWishlistMessage(
+        message === "Please login first"
+          ? "Sign in to save dresses to your wishlist."
+          : message
+      );
+      setWishlistMessageIsError(true);
+      setWishlistNeedsLogin(message === "Please login first");
+    } finally {
+      setUpdatingWishlist(false);
     }
   };
 
@@ -301,22 +378,65 @@ export default function ProductDetail({ product }: { product: any }) {
             </div>
           </div>
 
+          <details className="mt-5 overflow-hidden rounded-2xl border border-[#dfe3da] bg-white">
+            <summary className="cursor-pointer px-4 py-3.5 text-sm font-medium text-[#354034] marker:text-[#788171]">
+              Size chart template <span className="ml-1 text-xs font-normal text-[#777d73]">(body measurements in cm)</span>
+            </summary>
+            <div className="border-t border-[#eef0ea] px-3 py-4 sm:px-4">
+              <p className="mb-3 text-xs leading-5 text-[#777d73]">
+                General reference only. Actual fit and measurements can vary by
+                maker and design. For custom or free sizes, ask the seller for
+                their measurements.
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[22rem] text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-[#eef0ea] text-[#777d73]">
+                      <th scope="col" className="px-2 py-2 font-medium">Size</th>
+                      <th scope="col" className="px-2 py-2 font-medium">Bust</th>
+                      <th scope="col" className="px-2 py-2 font-medium">Waist</th>
+                      <th scope="col" className="px-2 py-2 font-medium">Hips</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sizeChartTemplate.map((row) => (
+                      <tr key={row.size} className="border-b border-[#f1f2ed] last:border-0">
+                        <th scope="row" className="px-2 py-2 font-medium text-[#465043]">
+                          {row.size}
+                        </th>
+                        <td className="px-2 py-2 text-[#596356]">{row.bust}</td>
+                        <td className="px-2 py-2 text-[#596356]">{row.waist}</td>
+                        <td className="px-2 py-2 text-[#596356]">{row.hips}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
           <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3">
             <button
               type="button"
-              onClick={() => setSaved(!saved)}
+              onClick={() => void handleToggleWishlist()}
+              disabled={updatingWishlist}
               aria-pressed={saved}
+              aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
               className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-3 text-xs font-medium sm:gap-2 sm:px-4 sm:text-sm ${
                 saved
                   ? "border-[#c9d2c4] bg-[#e8eee5] text-[#4f5c4d]"
                   : "border-[#dfe3da] bg-white/80 text-[#465043]"
-              } transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]`}
+              } transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60`}
             >
               <Heart
                 size={17}
                 className={saved ? "fill-[#7d8878] text-[#7d8878]" : ""}
               />
-              Wishlist
+              {updatingWishlist
+                ? "Saving..."
+                : saved
+                  ? "Saved"
+                  : "Wishlist"}
             </button>
 
             <button
@@ -346,6 +466,35 @@ export default function ProductDetail({ product }: { product: any }) {
               <ArrowRight size={16} />
             </Link>
           </div>
+
+          {wishlistMessage && (
+            <p
+              role={wishlistMessageIsError ? "alert" : "status"}
+              className={`mt-3 rounded-xl px-4 py-3 text-sm ${
+                wishlistMessageIsError
+                  ? "bg-[#fbf1ef] text-[#9a534d]"
+                  : "bg-[#e8eee5] text-[#4f5c4d]"
+              }`}
+            >
+              {wishlistMessage}
+              {wishlistNeedsLogin && (
+                <>
+                  {" "}
+                  <Link href="/login" className="font-semibold underline underline-offset-2">
+                    Sign in
+                  </Link>
+                </>
+              )}
+              {!wishlistMessageIsError && (
+                <>
+                  {" "}
+                  <Link href="/wishlist" className="font-semibold underline underline-offset-2">
+                    View wishlist
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
 
           {cartMessage && (
             <p

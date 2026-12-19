@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { getDressCategories, type DressCategory } from "@/lib/categories";
 import SiteHeader from "@/components/SiteHeader";
@@ -94,12 +95,7 @@ export default function EditDressPage() {
     setError("");
 
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError) throw new Error(userError.message);
+      const user = await getCurrentUser();
       if (!user) {
         router.replace("/login");
         return;
@@ -325,12 +321,7 @@ export default function EditDressPage() {
     setImageWarning("");
 
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError) throw new Error(userError.message);
+      const user = await getCurrentUser();
       if (!user) {
         router.replace("/login");
         return;

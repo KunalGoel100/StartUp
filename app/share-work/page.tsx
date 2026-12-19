@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import DressImageEditor, { type DressImageDraft } from "@/components/DressImageEditor";
 import { getDressCategories, type DressCategory } from "@/lib/categories";
+import { getCurrentUser } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 const initialForm = {
@@ -65,12 +66,7 @@ export default function ShareWorkPage() {
 
     async function checkUser() {
       try {
-        const {
-          data: { user: authenticatedUser },
-          error,
-        } = await supabase.auth.getUser();
-
-        if (error) throw new Error(error.message);
+        const authenticatedUser = await getCurrentUser();
         if (!authenticatedUser) {
           router.replace("/login");
           return;

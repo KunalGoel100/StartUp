@@ -33,6 +33,7 @@ const linkGroups = [
       { label: "Create an account", href: "/signup", detail: "Join the maker and buyer community." },
       { label: "My profile", href: "/profile", detail: "Edit your profile and view your dresses." },
       { label: "Shopping bag", href: "/cart", detail: "Review saved dresses and place an order request." },
+      { label: "Wishlist", href: "/wishlist", detail: "Find dresses you saved for later." },
       { label: "My orders", href: "/orders", detail: "Track order requests and seller updates." },
     ],
   },

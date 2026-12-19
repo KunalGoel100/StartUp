@@ -2,9 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, MessageCircle, Search, ShoppingBag } from "lucide-react";
+import {
+  ChevronDown,
+  Heart,
+  MessageCircle,
+  Search,
+  ShoppingBag,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { loadInbox, touchLastSeen } from "@/lib/chat-api";
+import { CART_UPDATED_EVENT, getCartCount } from "@/lib/cart";
+import {
+  readWishlistDressIds,
+  WISHLIST_UPDATED_EVENT,
+} from "@/lib/wishlist";
 import {
   getBrowsableDressCategories,
   type DressCategory,
@@ -13,6 +24,8 @@ import {
 export default function SiteHeader() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [unreadChats, setUnreadChats] = useState(0);
+  const [cartCount, setCartCount] = useState(0);
+  const [wishlistCount, setWishlistCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [isVisible, setIsVisible] = useState(true);
   const [categories, setCategories] = useState<DressCategory[]>([]);
@@ -68,6 +81,62 @@ export default function SiteHeader() {
     return () => {
       active = false;
       window.clearInterval(timer);
+    };
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setWishlistCount(0);
+      return;
+    }
+
+    let active = true;
+    const refreshWishlistCount = () => {
+      void readWishlistDressIds()
+        .then((dressIds) => {
+          if (active) setWishlistCount(dressIds.length);
+        })
+        .catch((error: unknown) => {
+          console.error("Couldn't load wishlist count:", error);
+        });
+    };
+
+    refreshWishlistCount();
+    window.addEventListener(WISHLIST_UPDATED_EVENT, refreshWishlistCount);
+    window.addEventListener("focus", refreshWishlistCount);
+
+    return () => {
+      active = false;
+      window.removeEventListener(WISHLIST_UPDATED_EVENT, refreshWishlistCount);
+      window.removeEventListener("focus", refreshWishlistCount);
+    };
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setCartCount(0);
+      return;
+    }
+
+    let active = true;
+    const refreshCartCount = () => {
+      void getCartCount()
+        .then((count) => {
+          if (active) setCartCount(count);
+        })
+        .catch((error: unknown) => {
+          console.error("Couldn't load cart count:", error);
+        });
+    };
+
+    refreshCartCount();
+    window.addEventListener(CART_UPDATED_EVENT, refreshCartCount);
+    window.addEventListener("focus", refreshCartCount);
+
+    return () => {
+      active = false;
+      window.removeEventListener(CART_UPDATED_EVENT, refreshCartCount);
+      window.removeEventListener("focus", refreshCartCount);
     };
   }, [isLoggedIn]);
 
@@ -344,10 +413,33 @@ export default function SiteHeader() {
           {/* Cart */}
           <Link
             href="/cart"
-            aria-label="View cart"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
+            aria-label={cartCount ? `View cart, ${cartCount} items` : "View cart"}
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
           >
             <ShoppingBag size={17} />
+            {cartCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+
+          {/* Wishlist */}
+          <Link
+            href="/wishlist"
+            aria-label={
+              wishlistCount
+                ? `Wishlist, ${wishlistCount} saved dresses`
+                : "Wishlist"
+            }
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
+          >
+            <Heart size={17} />
+            {wishlistCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+                {wishlistCount}
+              </span>
+            )}
           </Link>
 
           {/* Profile / Login */}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
+import { getCurrentUser } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 type ApplicationStatus = "pending" | "approved" | "rejected";
@@ -39,11 +40,7 @@ export default function AdminApprovalsPage() {
 
     async function checkAdmin() {
       try {
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser();
-        if (userError) throw new Error(userError.message);
+        const user = await getCurrentUser();
         if (!user) {
           setIsAdmin(false);
           return;

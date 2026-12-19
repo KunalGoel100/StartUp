@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
+import { getCurrentUser } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 type SellerApplication = {
@@ -47,12 +48,7 @@ export default function SellerVerificationPage() {
 
     async function loadApplication() {
       try {
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser();
-
-        if (userError) throw new Error(userError.message);
+        const user = await getCurrentUser();
         if (!user) {
           router.replace("/login");
           return;
@@ -153,11 +149,7 @@ export default function SellerVerificationPage() {
 
       if (error) throw new Error(error.message);
 
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-      if (userError) throw new Error(userError.message);
+      const user = await getCurrentUser();
       if (!user) throw new Error("Please sign in again to view your application.");
 
       const { data, error: applicationError } = await supabase

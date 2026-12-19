@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         "/seller-verification",
         "/share-work",
         "/signup",
+        "/wishlist",
       ],
     },
     sitemap: `${getSiteUrl()}/sitemap.xml`,

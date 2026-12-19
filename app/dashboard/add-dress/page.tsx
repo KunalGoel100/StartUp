@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
 
@@ -22,12 +23,7 @@ export default function AddDress() {
 
   async function getUser() {
     try {
-      const {
-        data: { user: authenticatedUser },
-        error: authError,
-      } = await supabase.auth.getUser();
-
-      if (authError) throw new Error(authError.message);
+      const authenticatedUser = await getCurrentUser();
       if (!authenticatedUser) {
         router.replace("/login");
         return;
