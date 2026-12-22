@@ -277,7 +277,7 @@ export default function SiteHeader() {
         }
       }}
       className={`
-        fixed inset-x-0 top-0 z-50
+        sticky inset-x-0 top-0 z-50
         border-b border-black/10
         bg-[#f8f7f3]/50
         backdrop-blur-xl
@@ -293,7 +293,7 @@ export default function SiteHeader() {
         }
       `}
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-5 md:flex md:flex-wrap md:justify-between md:gap-4 md:py-4 lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-2 sm:px-5 sm:py-3 md:flex md:flex-wrap md:justify-between md:gap-4 md:py-4 lg:px-8">
 
         {/* Logo */}
         <Link
@@ -308,7 +308,7 @@ export default function SiteHeader() {
           action="/#discover"
           method="get"
           role="search"
-          className="relative col-span-2 row-start-2 flex min-w-0 w-full items-center gap-2 rounded-full border border-[#dfe3da] bg-white/75 px-3 py-2 backdrop-blur-md md:order-none md:col-auto md:row-auto md:w-auto md:flex-1 md:px-4"
+          className="relative col-span-2 row-start-2 flex min-w-0 w-full items-center gap-2 rounded-full border border-[#dfe3da] bg-white/75 px-3 py-1.5 backdrop-blur-md md:order-none md:col-auto md:row-auto md:w-auto md:flex-1 md:py-2 md:px-4"
         >
           <Search
             size={17}

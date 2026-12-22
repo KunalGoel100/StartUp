@@ -268,16 +268,16 @@ export default function ProductDetail({ product }: { product: any }) {
   }, [lightboxOpen, product.gallery?.length]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-14 pt-5 sm:px-5 sm:pb-20 sm:pt-8 lg:px-8">
-      <Link href="/" className="mb-5 flex items-center gap-2 text-sm font-medium text-[#636b60] sm:mb-8">
+    <div className="mx-auto max-w-7xl px-3 pb-10 pt-3 sm:px-5 sm:pb-20 sm:pt-8 lg:px-8">
+      <Link href="/" className="mb-3 flex items-center gap-2 text-sm font-medium text-[#636b60] sm:mb-8">
         <ArrowLeft size={17} /> Back to collections
       </Link>
 
-      <div className="grid gap-7 lg:grid-cols-[1.08fr_.92fr] lg:gap-10">
+      <div className="grid gap-5 lg:grid-cols-[1.08fr_.92fr] lg:gap-10">
         <div>
-          <div className="relative overflow-hidden rounded-[1.5rem] bg-white sm:rounded-[2rem]">
+          <div className="relative overflow-hidden rounded-xl bg-white sm:rounded-[2rem]">
             <div
-              className="relative h-[min(62svh,480px)] w-full cursor-zoom-in overflow-hidden sm:h-[680px]"
+              className="relative h-[min(52svh,380px)] w-full cursor-zoom-in overflow-hidden sm:h-[680px]"
               onClick={() => {
                 setLightboxOpen(true);
                 resetZoom();
@@ -334,7 +334,7 @@ export default function ProductDetail({ product }: { product: any }) {
                   <img
                     src={img.image_url}
                     alt={`${product.title}-${i}`}
-                    className="h-16 w-full object-cover sm:h-10 lg:h-20"
+                    className="h-14 w-full object-cover sm:h-10 lg:h-20"
                   />
                 </button>
               ))}
@@ -347,26 +347,26 @@ export default function ProductDetail({ product }: { product: any }) {
             {product.category}
           </p>
 
-          <div className="mt-3 flex justify-between gap-6">
+          <div className="mt-2 flex justify-between gap-6">
             <div>
               <h1 className="break-words text-xl font-medium sm:text-2xl">{product.title}</h1>
-              <p className="mt-2 text-[#757c72]">{product.subtitle}</p>
+              <p className="mt-1 text-[#757c72]">{product.subtitle}</p>
             </div>
           </div>
 
-          <p className="mt-5 text-2xl font-semibold sm:mt-7">{product.price}</p>
-          <p className="mt-2 text-sm text-[#71786e]">{product.leadTime}</p>
-          <p className="mt-5 leading-7 text-[#5f675d] sm:mt-7">{product.description}</p>
+          <p className="mt-3 text-2xl font-semibold sm:mt-4">{product.price}</p>
+          <p className="mt-1 text-sm text-[#71786e]">{product.leadTime}</p>
+          <p className="mt-2 leading-6 text-[#5f675d] sm:mt-3">{product.description}</p>
 
-          <div className="mt-8">
+          <div className="mt-4 sm:mt-5">
             <p className="text-sm font-semibold">Choose size</p>
 
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               {product.sizes?.map((s: string) => (
                 <button
                   key={s}
                   onClick={() => setSize(s)}
-                  className={`rounded-full border px-4 py-2.5 text-sm ${
+                  className={`min-h-11 min-w-11 rounded-full border px-3 py-2 text-sm ${
                     size === s
                       ? "bg-[#2f3b31] text-white"
                       : "bg-white"
@@ -378,8 +378,8 @@ export default function ProductDetail({ product }: { product: any }) {
             </div>
           </div>
 
-          <details className="mt-5 overflow-hidden rounded-2xl border border-[#dfe3da] bg-white">
-            <summary className="cursor-pointer px-4 py-3.5 text-sm font-medium text-[#354034] marker:text-[#788171]">
+          <details className="mt-3 overflow-hidden rounded-2xl border border-[#dfe3da] bg-white">
+            <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium text-[#354034] marker:text-[#788171]">
               Size chart template <span className="ml-1 text-xs font-normal text-[#777d73]">(body measurements in cm)</span>
             </summary>
             <div className="border-t border-[#eef0ea] px-3 py-4 sm:px-4">
@@ -415,14 +415,14 @@ export default function ProductDetail({ product }: { product: any }) {
             </div>
           </details>
 
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3">
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-3 lg:mt-5 lg:gap-1.5">
             <button
               type="button"
               onClick={() => void handleToggleWishlist()}
               disabled={updatingWishlist}
               aria-pressed={saved}
               aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-3 text-xs font-medium sm:gap-2 sm:px-4 sm:text-sm ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-3 text-xs font-medium sm:gap-2 sm:px-4 sm:text-sm lg:px-3 lg:py-2.5 ${
                 saved
                   ? "border-[#c9d2c4] bg-[#e8eee5] text-[#4f5c4d]"
                   : "border-[#dfe3da] bg-white/80 text-[#465043]"
@@ -443,7 +443,7 @@ export default function ProductDetail({ product }: { product: any }) {
               type="button"
               onClick={handleAddToCart}
               disabled={addingToCart}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#dfe3da] bg-white/80 px-2.5 py-3 text-xs font-medium text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#dfe3da] bg-white/80 px-2.5 py-3 text-xs font-medium text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm lg:px-3 lg:py-2.5"
             >
               <ShoppingCart size={17} />
               {addingToCart ? "Adding..." : "Add to Cart"}
@@ -451,7 +451,7 @@ export default function ProductDetail({ product }: { product: any }) {
 
             <button
               type="button"
-              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2f3b31] px-5 py-3.5 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#3b493c] hover:shadow-lg hover:shadow-[#2f3b31]/20 active:scale-[0.98]"
+              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2f3b31] px-5 py-3.5 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#3b493c] hover:shadow-lg hover:shadow-[#2f3b31]/20 active:scale-[0.98] lg:px-4 lg:py-2.5"
             >
               <Zap size={17} />
               Buy Now
@@ -459,7 +459,7 @@ export default function ProductDetail({ product }: { product: any }) {
 
             <Link
               href={chatHref}
-              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#cfd6ca] bg-white/75 px-5 py-3.5 text-sm font-medium text-[#354034] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#cfd6ca] bg-white/75 px-5 py-3.5 text-sm font-medium text-[#354034] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] lg:px-4 lg:py-2.5"
             >
               <MessageCircle size={17} />
               Chat with Seller
@@ -528,28 +528,30 @@ export default function ProductDetail({ product }: { product: any }) {
           {!size && <p className="mt-2 text-center text-xs">Select a size first.</p>}
 
 
-          <div className="mt-8 divide-y rounded-2xl bg-white px-5">
+          <div className="mt-4 divide-y rounded-2xl bg-white px-4">
             {[
               ["Material", product.material],
               ["Fit", product.fit],
               ["Care", product.care],
             ].map(([label, value]) => (
-              <p key={label} className="flex justify-between py-4 text-sm">
+              <p key={label} className="flex justify-between py-3 text-sm">
                 <span>{label}</span>
                 <b>{value}</b>
               </p>
             ))}
           </div>
 
-          <div className="mt-8 rounded-2xl bg-white p-6">
-            <b className="text-xs uppercase">The story</b>
-            <p className="mt-3 leading-7">{product.story}</p>
-          </div>
+          {product.story?.trim() && (
+            <div className="mt-4 rounded-2xl bg-white p-4">
+              <b className="text-xs uppercase">The story</b>
+              <p className="mt-2 leading-6">{product.story}</p>
+            </div>
+          )}
 
           <Link
             href={`/profile?id=${product.sellerId}`}
             aria-label={`View ${product.maker}'s profile`}
-            className="mt-6 flex items-center justify-between rounded-2xl bg-white p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98]"
+            className="mt-4 flex items-center justify-between rounded-2xl bg-white p-4 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98]"
           >
             <div>
               <small>Made by</small>

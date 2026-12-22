@@ -139,22 +139,22 @@ function HomeContent() {
       <SiteHeader />
 
       {/* HERO SECTION */}
-      <section className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-5 sm:pb-20 sm:pt-16 lg:px-8">
-        <div className="grid items-center gap-9 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
+      <section className="mx-auto max-w-7xl px-4 pb-8 pt-4 sm:px-5 sm:pb-20 sm:pt-16 lg:px-8">
+        <div className="grid items-center gap-5 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
           <div className="max-w-2xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#dfe3da] bg-white/70 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#697265] sm:mb-7 sm:px-4 sm:text-xs">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#dfe3da] bg-white/70 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#697265] sm:mb-7 sm:px-4 sm:text-xs">
               <Sparkles size={14} />
               Made slowly, shared proudly
             </div>
 
-            <h1 className="text-[2.65rem] font-medium leading-[1.02] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
+            <h1 className="text-[2.25rem] font-medium leading-[1.02] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
               Beautiful clothes,
               <span className="block font-serif italic text-[#788171]">
                 made for the joy of it.
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-7 text-[#71766e] sm:mt-7 sm:text-lg sm:leading-8">
+            <p className="mt-4 max-w-xl text-[15px] leading-6 text-[#71766e] sm:mt-7 sm:text-lg sm:leading-8">
               Discover thoughtful dresses created by independent hobbyists
               and explore every detail behind each piece.
             </p>
@@ -162,7 +162,7 @@ function HomeContent() {
 
           <DressVisual
             palette={collections[0].gallery[0]}
-            className="h-[340px] rounded-[1.5rem] sm:h-[420px] sm:rounded-[2rem] lg:h-[520px]"
+            className="h-[260px] rounded-[1.25rem] sm:h-[420px] sm:rounded-[2rem] lg:h-[520px]"
           />
         </div>
       </section>
@@ -170,14 +170,14 @@ function HomeContent() {
       {/* DYNAMIC DRESSES */}
       <section
         id="discover"
-        className="border-y border-black/5 bg-white/55 py-12 sm:py-20"
+        className="border-y border-black/5 bg-white/55 py-8 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
             Latest Dresses
           </p>
 
-          <h2 className="mb-7 mt-3 text-3xl font-medium tracking-[-0.04em] sm:mb-10 sm:text-4xl">
+          <h2 className="mb-5 mt-2 text-2xl font-medium tracking-[-0.04em] sm:mb-10 sm:mt-3 sm:text-4xl">
             {selectedCategory || "Discover handmade creations"}
           </h2>
           {selectedCategory && (
@@ -211,7 +211,7 @@ function HomeContent() {
                 : `No dresses found for “${searchQuery.trim()}”.`}
             </p>
           ) : (
-            <div className="grid gap-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
               {filteredDresses.map((dress) => (
                 <DressCard
                   key={dress.id}
@@ -224,25 +224,25 @@ function HomeContent() {
       </section>
 
       {creators.length > 0 && (
-        <section id="makers" className="py-12 sm:py-20">
+        <section id="makers" className="py-8 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
               The makers
             </p>
 
-            <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <h2 className="text-3xl font-medium tracking-[-0.04em] sm:text-4xl">
+            <div className="mt-2 flex flex-col gap-3 sm:mt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+              <h2 className="text-2xl font-medium tracking-[-0.04em] sm:text-4xl">
                 Meet our creators
               </h2>
 
-              <p className="max-w-xl text-base leading-7 text-[#666d65]">
+              <p className="max-w-xl text-sm leading-6 text-[#666d65] sm:text-base sm:leading-7">
                 Thoughtful design begins with small-batch experiments,
                 generous fabrics, and a deep respect for the way clothes
                 are worn every day.
               </p>
             </div>
 
-            <div className="mt-7 grid gap-5 md:mt-10 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 md:mt-10 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
               {creators.map((creator) => (
                 <Link
                   key={creator.id}
@@ -256,7 +256,7 @@ function HomeContent() {
                         "https://placehold.co/600x600?text=Creator"
                       }
                       alt={creator.name || "Creator"}
-                      className="h-52 w-full rounded-[1.4rem] bg-[#f4f1eb] object-cover sm:h-64"
+                      className="h-40 w-full rounded-[1.1rem] bg-[#f4f1eb] object-cover sm:h-64 sm:rounded-[1.4rem]"
                     />
                   </div>
 

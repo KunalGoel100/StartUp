@@ -51,8 +51,8 @@ export default function MessagesPage() {
   const typingTimers = useRef(new Map<string, number>());
   const inboxRefreshTimer = useRef<number | null>(null);
 
-  // The site header is fixed and its height changes with screen width,
-  // so measure it and size the chat to fill the rest of the screen.
+  // The header height changes with screen width, so size the chat to fill
+  // the remaining viewport below it.
   const [headerHeight, setHeaderHeight] = useState(120);
   useEffect(() => {
     const nav = document.querySelector("nav");
@@ -339,7 +339,7 @@ export default function MessagesPage() {
       <SiteHeader />
       <main
         style={{ "--header-h": `${headerHeight}px` } as React.CSSProperties}
-        className="bg-[#fafafa] px-0 pb-0 pt-[var(--header-h)] text-black sm:px-4 sm:pb-4 sm:pt-[calc(var(--header-h)+0.75rem)] lg:px-8"
+        className="bg-[#fafafa] px-0 pb-0 pt-0 text-black sm:px-4 sm:pb-4 sm:pt-0 lg:px-8"
       >
         <div className="mx-auto grid h-[calc(100dvh-var(--header-h))] max-w-6xl overflow-hidden border-[#dbdbdb] bg-white sm:h-[calc(100dvh-var(--header-h)-1.75rem)] sm:rounded-xl sm:border md:grid-cols-[minmax(300px,380px)_1fr]">
           {status === "loading" && (
