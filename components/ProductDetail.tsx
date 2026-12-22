@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import ReviewSection from "@/components/ReviewSection";
 import { addCartItem } from "@/lib/cart";
 import {
   addWishlistItem,
@@ -564,6 +565,15 @@ export default function ProductDetail({ product }: { product: any }) {
           </Link>
         </div>
       </div>
+
+      <ReviewSection
+        className="mt-12 sm:mt-16"
+        targetType="dress"
+        targetId={product.id}
+        ownerId={product.sellerId}
+        title={`Reviews for ${product.title}`}
+        description="Help others know what this dress is like."
+      />
 
       {lightboxOpen && (
         <div
