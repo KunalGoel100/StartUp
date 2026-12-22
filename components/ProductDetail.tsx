@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import ReviewSection from "@/components/ReviewSection";
+import { supabase } from "@/lib/supabase";
 import { addCartItem } from "@/lib/cart";
 import {
   addWishlistItem,
@@ -51,9 +52,26 @@ export default function ProductDetail({ product }: { product: any }) {
   const [cartMessageIsError, setCartMessageIsError] = useState(false);
   const [cartNeedsLogin, setCartNeedsLogin] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
+  const trackedViewId = useRef<string | null>(null);
 
   // Opens (or starts) the private chat with this dress's maker.
   const chatHref = `/messages?dress=${encodeURIComponent(String(product.id ?? ""))}`;
+
+  useEffect(() => {
+    const dressId = String(product.id ?? "");
+    if (!dressId || trackedViewId.current === dressId) return;
+
+    trackedViewId.current = dressId;
+    const recordView = async () => {
+      const { error } = await supabase
+        .from("dress_views")
+        .insert({ dress_id: dressId });
+
+      if (error) console.error("Couldn't record dress view:", error);
+    };
+
+    void recordView();
+  }, [product.id]);
 
   useEffect(() => {
     let active = true;

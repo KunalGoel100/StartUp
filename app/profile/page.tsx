@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
 import DressCard from "@/components/DressCard";
 import ReviewSection from "@/components/ReviewSection";
+import SellerAnalyticsWidget from "@/components/SellerAnalyticsWidget";
 
 type Profile = {
   name?: string;
@@ -221,6 +222,8 @@ export default function ProfilePage() {
               </div>
             </div>
           </section>
+
+          {isOwner && dressCount > 0 && <SellerAnalyticsWidget />}
 
           <section className="mt-12 sm:mt-16">
             <div className="flex items-center gap-4">
