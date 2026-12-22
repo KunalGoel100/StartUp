@@ -176,17 +176,17 @@ export default function SellerVerificationPage() {
   const canEdit = !application || application.status === "rejected";
 
   return (
-    <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
+    <main className="min-h-screen bg-ivory text-charcoal">
       <SiteHeader />
       <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
         <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
             Seller community
           </p>
           <h1 className="mt-3 text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
             A thoughtful start to selling.
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-[#666d65]">
+          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-ink">
             Tell us about your practice so our team can review your seller
             application. You can include a portfolio link, but we never ask for
             government ID or payment details here.
@@ -194,7 +194,7 @@ export default function SellerVerificationPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-[1.5rem] border border-black/5 bg-white p-6 text-sm text-[#697265]">
+          <div className="rounded-[1.5rem] border border-black/5 bg-white p-6 text-sm text-muted-ink">
             Loading your application...
           </div>
         ) : application?.status === "approved" ? (
@@ -205,13 +205,13 @@ export default function SellerVerificationPage() {
             <h2 className="mt-3 text-2xl font-medium tracking-[-0.04em]">
               You’re ready to share your work.
             </h2>
-            <p className="mt-3 text-sm leading-6 text-[#666d65]">
+            <p className="mt-3 text-sm leading-6 text-muted-ink">
               Your seller application was approved. You can now publish and
               manage dresses from your seller account.
             </p>
             <Link
               href="/share-work"
-              className="mt-6 inline-flex rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#202a23]"
+              className="mt-6 inline-flex rounded-full bg-terracotta px-5 py-3 text-sm font-medium text-white transition hover:bg-terracotta-dark"
             >
               Share your work
             </Link>
@@ -233,8 +233,8 @@ export default function SellerVerificationPage() {
             )}
 
             {application?.status === "rejected" && (
-              <div className="rounded-2xl border border-[#e6c9c4] bg-[#fbf1ef] p-4">
-                <p className="font-medium text-[#9a534d]">A little more information is needed</p>
+              <div className="rounded-2xl border border-terracotta-soft bg-terracotta-soft p-4">
+                <p className="font-medium text-terracotta-dark">A little more information is needed</p>
                 <p className="mt-1 text-sm leading-6 text-[#805c57]">
                   {application.rejection_reason ||
                     "Please review your details and submit an updated application."}
@@ -243,7 +243,7 @@ export default function SellerVerificationPage() {
             )}
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 Maker or studio name
                 <input
                   required
@@ -252,10 +252,10 @@ export default function SellerVerificationPage() {
                   disabled={!canEdit}
                   value={form.makerName}
                   onChange={(event) => updateForm("makerName", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm outline-none focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10 disabled:opacity-60"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm outline-none focus:border-terracotta focus:ring-4 focus:ring-terracotta/15 disabled:opacity-60"
                 />
               </label>
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 City
                 <input
                   required
@@ -264,12 +264,12 @@ export default function SellerVerificationPage() {
                   disabled={!canEdit}
                   value={form.city}
                   onChange={(event) => updateForm("city", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm outline-none focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10 disabled:opacity-60"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm outline-none focus:border-terracotta focus:ring-4 focus:ring-terracotta/15 disabled:opacity-60"
                 />
               </label>
             </div>
 
-            <label className="block text-sm font-medium text-[#4d544d]">
+            <label className="block text-sm font-medium text-muted-ink">
               Contact email
               <input
                 required
@@ -278,12 +278,12 @@ export default function SellerVerificationPage() {
                 disabled={!canEdit}
                 value={form.contactEmail}
                 onChange={(event) => updateForm("contactEmail", event.target.value)}
-                className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm outline-none focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10 disabled:opacity-60"
+                className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm outline-none focus:border-terracotta focus:ring-4 focus:ring-terracotta/15 disabled:opacity-60"
               />
             </label>
 
-            <label className="block text-sm font-medium text-[#4d544d]">
-              Portfolio or social link <span className="font-normal text-[#899083]">(optional)</span>
+            <label className="block text-sm font-medium text-muted-ink">
+              Portfolio or social link <span className="font-normal text-sage">(optional)</span>
               <input
                 type="url"
                 maxLength={500}
@@ -291,11 +291,11 @@ export default function SellerVerificationPage() {
                 value={form.portfolioUrl}
                 onChange={(event) => updateForm("portfolioUrl", event.target.value)}
                 placeholder="https://"
-                className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm outline-none focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10 disabled:opacity-60"
+                className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm outline-none focus:border-terracotta focus:ring-4 focus:ring-terracotta/15 disabled:opacity-60"
               />
             </label>
 
-            <label className="block text-sm font-medium text-[#4d544d]">
+            <label className="block text-sm font-medium text-muted-ink">
               Tell us about your craft
               <textarea
                 required
@@ -306,9 +306,9 @@ export default function SellerVerificationPage() {
                 value={form.craftDescription}
                 onChange={(event) => updateForm("craftDescription", event.target.value)}
                 placeholder="What do you make, how do you make it, and what inspires your work?"
-                className="mt-2 w-full resize-y rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm leading-6 outline-none focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10 disabled:opacity-60"
+                className="mt-2 w-full resize-y rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm leading-6 outline-none focus:border-terracotta focus:ring-4 focus:ring-terracotta/15 disabled:opacity-60"
               />
-              <span className="mt-1 block text-xs font-normal text-[#899083]">
+              <span className="mt-1 block text-xs font-normal text-sage">
                 {form.craftDescription.length}/2000 characters
               </span>
             </label>
@@ -316,7 +316,7 @@ export default function SellerVerificationPage() {
             {errorMessage && (
               <p
                 role="alert"
-                className="rounded-xl border border-[#e6c9c4] bg-[#fbf1ef] px-4 py-3 text-sm text-[#9a534d]"
+                className="rounded-xl border border-terracotta-soft bg-terracotta-soft px-4 py-3 text-sm text-terracotta-dark"
               >
                 {errorMessage}
               </p>
@@ -326,7 +326,7 @@ export default function SellerVerificationPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#202a23] disabled:cursor-wait disabled:opacity-60"
+                className="w-full rounded-full bg-terracotta px-5 py-3 text-sm font-medium text-white transition hover:bg-terracotta-dark disabled:cursor-wait disabled:opacity-60"
               >
                 {submitting
                   ? "Submitting application..."
@@ -338,7 +338,7 @@ export default function SellerVerificationPage() {
           </form>
         )}
 
-        <p className="mt-5 text-center text-xs leading-5 text-[#899083]">
+        <p className="mt-5 text-center text-xs leading-5 text-sage">
           Applications are reviewed by Atelier Folk. Approval is required before
           publishing new dresses.
         </p>

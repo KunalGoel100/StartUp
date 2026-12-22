@@ -279,7 +279,7 @@ export default function SiteHeader() {
       className={`
         sticky inset-x-0 top-0 z-50
         border-b border-black/10
-        bg-[#f8f7f3]/50
+        bg-ivory/90
         backdrop-blur-xl
         transform-gpu
         transition-transform
@@ -298,7 +298,7 @@ export default function SiteHeader() {
         {/* Logo */}
         <Link
           href="/"
-          className="min-w-0 text-lg font-semibold tracking-[-0.04em] sm:text-xl"
+          className="min-w-0 text-lg font-semibold tracking-[-0.04em] text-charcoal sm:text-xl"
         >
           Atelier Folk
         </Link>
@@ -308,11 +308,11 @@ export default function SiteHeader() {
           action="/#discover"
           method="get"
           role="search"
-          className="relative col-span-2 row-start-2 flex min-w-0 w-full items-center gap-2 rounded-full border border-[#dfe3da] bg-white/75 px-3 py-1.5 backdrop-blur-md md:order-none md:col-auto md:row-auto md:w-auto md:flex-1 md:py-2 md:px-4"
+          className="relative col-span-2 row-start-2 flex min-w-0 w-full items-center gap-2 rounded-full border border-warm bg-white/75 px-3 py-1.5 backdrop-blur-md md:order-none md:col-auto md:row-auto md:w-auto md:flex-1 md:py-2 md:px-4"
         >
           <Search
             size={17}
-            className="shrink-0 text-[#788171]"
+            className="shrink-0 text-sage"
           />
 
           <input
@@ -329,13 +329,13 @@ export default function SiteHeader() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search dresses, creators, categories..."
             aria-label="Search dresses, creators, categories, or details"
-            className="min-w-0 flex-1 bg-transparent py-1 text-sm text-[#2d312d] outline-none placeholder:text-[#959a94]"
+            className="min-w-0 flex-1 bg-transparent py-1 text-sm text-charcoal outline-none placeholder:text-[#959a94]"
           />
 
           <button
             type="submit"
             aria-label="Submit search"
-            className="rounded-full p-1.5 text-[#596356] transition hover:bg-[#f8f7f3] hover:text-[#2f3b31]"
+            className="rounded-full p-1.5 text-muted-ink transition hover:bg-ivory hover:text-terracotta"
           >
             <Search size={16} />
           </button>
@@ -344,7 +344,7 @@ export default function SiteHeader() {
             aria-expanded={isCategoryMenuOpen}
             aria-controls="dress-category-menu"
             onClick={() => setIsCategoryMenuOpen((isOpen) => !isOpen)}
-            className="inline-flex shrink-0 items-center gap-1 border-l border-[#dfe3da] pl-2 text-xs font-medium text-[#465043] transition hover:text-[#2f3b31] sm:gap-1.5 sm:pl-3 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1 border-l border-warm pl-2 text-xs font-medium text-muted-ink transition hover:text-terracotta sm:gap-1.5 sm:pl-3 sm:text-sm"
           >
             Categories
             <ChevronDown
@@ -357,15 +357,15 @@ export default function SiteHeader() {
           {isCategoryMenuOpen && (
             <div
               id="dress-category-menu"
-              className="absolute right-0 top-full z-[60] mt-2 max-h-80 w-64 overflow-y-auto rounded-2xl border border-[#dfe3da] bg-[#fffefa] p-2 shadow-[0_16px_40px_rgba(42,49,39,0.16)] sm:w-72"
+              className="absolute right-0 top-full z-[60] mt-2 max-h-80 w-64 overflow-y-auto rounded-2xl border border-warm bg-ivory p-2 shadow-[0_16px_40px_rgba(42,49,39,0.16)] sm:w-72"
             >
-              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#879080]">
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-sage">
                 Browse by category
               </p>
               <Link
                 href="/#discover"
                 onClick={() => setIsCategoryMenuOpen(false)}
-                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-[#354034] transition hover:bg-[#f1f2eb]"
+                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-charcoal transition hover:bg-sage-soft"
               >
                 All dresses
               </Link>
@@ -374,18 +374,18 @@ export default function SiteHeader() {
                   key={category.id}
                   href={`/?category=${encodeURIComponent(category.name)}#discover`}
                   onClick={() => setIsCategoryMenuOpen(false)}
-                  className="block rounded-xl px-3 py-2.5 text-sm text-[#596356] transition hover:bg-[#f1f2eb] hover:text-[#2f3b31]"
+                  className="block rounded-xl px-3 py-2.5 text-sm text-muted-ink transition hover:bg-sage-soft hover:text-terracotta"
                 >
                   {category.name}
                 </Link>
               ))}
               {categories.length === 0 && !categoriesError && (
-                <p className="px-3 py-2 text-sm text-[#71786e]">
+                <p className="px-3 py-2 text-sm text-muted-ink">
                   Loading categories...
                 </p>
               )}
               {categoriesError && (
-                <p role="alert" className="px-3 py-2 text-sm text-[#9a534d]">
+                <p role="alert" className="px-3 py-2 text-sm text-terracotta-dark">
                   {categoriesError}
                 </p>
               )}
@@ -400,11 +400,11 @@ export default function SiteHeader() {
           <Link
             href="/messages"
             aria-label={unreadChats ? `Messages, ${unreadChats} unread` : "Messages"}
-            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-warm bg-white text-muted-ink transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
           >
             <MessageCircle size={17} />
             {unreadChats > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-terracotta-muted px-1 text-[10px] font-bold text-white">
                 {unreadChats}
               </span>
             )}
@@ -414,11 +414,11 @@ export default function SiteHeader() {
           <Link
             href="/cart"
             aria-label={cartCount ? `View cart, ${cartCount} items` : "View cart"}
-            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-warm bg-white text-muted-ink transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
           >
             <ShoppingBag size={17} />
             {cartCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-terracotta-muted px-1 text-[10px] font-bold text-white">
                 {cartCount}
               </span>
             )}
@@ -432,11 +432,11 @@ export default function SiteHeader() {
                 ? `Wishlist, ${wishlistCount} saved dresses`
                 : "Wishlist"
             }
-            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-warm bg-white text-muted-ink transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:h-10 sm:w-10"
           >
-            <Heart size={17} />
+            <Heart size={17} className="text-terracotta" />
             {wishlistCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-terracotta-muted px-1 text-[10px] font-bold text-white">
                 {wishlistCount}
               </span>
             )}
@@ -446,14 +446,14 @@ export default function SiteHeader() {
           {isLoggedIn ? (
             <Link
               href="/profile"
-              className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-[#2f3b31] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
+              className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-charcoal transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
             >
               My Profile
             </Link>
           ) : (
             <Link
               href="/login"
-              className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-[#2f3b31] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
+              className="whitespace-nowrap rounded-full border-black/10 bg-white px-3 py-2 text-xs font-medium text-charcoal transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
             >
               Login
             </Link>
@@ -462,7 +462,7 @@ export default function SiteHeader() {
           {/* Share Your Work */}
           <Link
             href={isLoggedIn ? "/share-work" : "/login"}
-            className="whitespace-nowrap rounded-full border-black/10 bg-black px-3 py-2 text-xs font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-black hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
+            className="whitespace-nowrap rounded-full border border-warm bg-terracotta px-3 py-2 text-xs font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-terracotta-dark hover:shadow-lg hover:shadow-terracotta/20 active:scale-[0.98] sm:px-5 sm:py-2.5 sm:text-sm"
           >
             <span className="sm:hidden">Share</span>
             <span className="hidden sm:inline">

@@ -1,12 +1,33 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ivory: #FAF8F5;
+  --color-charcoal: #302B29;
+  --color-muted-ink: #6D665F;
+  --color-terracotta: #A65D57;
+  --color-terracotta-dark: #8F4E49;
+  --color-terracotta-soft: #F7ECE9;
+  --color-terracotta-muted: #C3857C;
+  --color-sage: #78866B;
+  --color-sage-soft: #F0F1EA;
+  --color-cream: #F3EEE8;
+  --color-warm: #E8E1D9;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  background: #f8f7f3;
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+  accent-color: var(--color-terracotta);
+}
+
+::selection {
+  background: var(--color-terracotta-soft);
+  color: var(--color-charcoal);
 }
 
 button,

@@ -269,7 +269,7 @@ export default function ProductDetail({ product }: { product: any }) {
 
   return (
     <div className="mx-auto max-w-7xl px-3 pb-10 pt-3 sm:px-5 sm:pb-20 sm:pt-8 lg:px-8">
-      <Link href="/" className="mb-3 flex items-center gap-2 text-sm font-medium text-[#636b60] sm:mb-8">
+      <Link href="/" className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-ink sm:mb-8">
         <ArrowLeft size={17} /> Back to collections
       </Link>
 
@@ -343,7 +343,7 @@ export default function ProductDetail({ product }: { product: any }) {
         </div>
 
         <div className="lg:sticky lg:top-28 lg:h-fit">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
             {product.category}
           </p>
 
@@ -355,7 +355,7 @@ export default function ProductDetail({ product }: { product: any }) {
           </div>
 
           <p className="mt-3 text-2xl font-semibold sm:mt-4">{product.price}</p>
-          <p className="mt-1 text-sm text-[#71786e]">{product.leadTime}</p>
+          <p className="mt-1 text-sm text-muted-ink">{product.leadTime}</p>
           <p className="mt-2 leading-6 text-[#5f675d] sm:mt-3">{product.description}</p>
 
           <div className="mt-4 sm:mt-5">
@@ -368,7 +368,7 @@ export default function ProductDetail({ product }: { product: any }) {
                   onClick={() => setSize(s)}
                   className={`min-h-11 min-w-11 rounded-full border px-3 py-2 text-sm ${
                     size === s
-                      ? "bg-[#2f3b31] text-white"
+                      ? "bg-terracotta text-white"
                       : "bg-white"
                   }`}
                 >
@@ -378,12 +378,12 @@ export default function ProductDetail({ product }: { product: any }) {
             </div>
           </div>
 
-          <details className="mt-3 overflow-hidden rounded-2xl border border-[#dfe3da] bg-white">
-            <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium text-[#354034] marker:text-[#788171]">
-              Size chart template <span className="ml-1 text-xs font-normal text-[#777d73]">(body measurements in cm)</span>
+          <details className="mt-3 overflow-hidden rounded-2xl border border-warm bg-white">
+            <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium text-charcoal marker:text-sage">
+              Size chart template <span className="ml-1 text-xs font-normal text-muted-ink">(body measurements in cm)</span>
             </summary>
             <div className="border-t border-[#eef0ea] px-3 py-4 sm:px-4">
-              <p className="mb-3 text-xs leading-5 text-[#777d73]">
+              <p className="mb-3 text-xs leading-5 text-muted-ink">
                 General reference only. Actual fit and measurements can vary by
                 maker and design. For custom or free sizes, ask the seller for
                 their measurements.
@@ -391,7 +391,7 @@ export default function ProductDetail({ product }: { product: any }) {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[22rem] text-left text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-[#eef0ea] text-[#777d73]">
+                    <tr className="border-b border-[#eef0ea] text-muted-ink">
                       <th scope="col" className="px-2 py-2 font-medium">Size</th>
                       <th scope="col" className="px-2 py-2 font-medium">Bust</th>
                       <th scope="col" className="px-2 py-2 font-medium">Waist</th>
@@ -401,12 +401,12 @@ export default function ProductDetail({ product }: { product: any }) {
                   <tbody>
                     {sizeChartTemplate.map((row) => (
                       <tr key={row.size} className="border-b border-[#f1f2ed] last:border-0">
-                        <th scope="row" className="px-2 py-2 font-medium text-[#465043]">
+                        <th scope="row" className="px-2 py-2 font-medium text-muted-ink">
                           {row.size}
                         </th>
-                        <td className="px-2 py-2 text-[#596356]">{row.bust}</td>
-                        <td className="px-2 py-2 text-[#596356]">{row.waist}</td>
-                        <td className="px-2 py-2 text-[#596356]">{row.hips}</td>
+                        <td className="px-2 py-2 text-muted-ink">{row.bust}</td>
+                        <td className="px-2 py-2 text-muted-ink">{row.waist}</td>
+                        <td className="px-2 py-2 text-muted-ink">{row.hips}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -425,12 +425,13 @@ export default function ProductDetail({ product }: { product: any }) {
               className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-3 text-xs font-medium sm:gap-2 sm:px-4 sm:text-sm lg:px-3 lg:py-2.5 ${
                 saved
                   ? "border-[#c9d2c4] bg-[#e8eee5] text-[#4f5c4d]"
-                  : "border-[#dfe3da] bg-white/80 text-[#465043]"
+                  : "border-warm bg-white/80 text-muted-ink"
               } transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60`}
             >
               <Heart
                 size={17}
-                className={saved ? "fill-[#7d8878] text-[#7d8878]" : ""}
+                className="text-terracotta"
+                fill={saved ? "currentColor" : "none"}
               />
               {updatingWishlist
                 ? "Saving..."
@@ -443,7 +444,7 @@ export default function ProductDetail({ product }: { product: any }) {
               type="button"
               onClick={handleAddToCart}
               disabled={addingToCart}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#dfe3da] bg-white/80 px-2.5 py-3 text-xs font-medium text-[#465043] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm lg:px-3 lg:py-2.5"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-terracotta bg-terracotta px-2.5 py-3 text-xs font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-terracotta-dark hover:shadow-md hover:shadow-terracotta/20 active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm lg:px-3 lg:py-2.5"
             >
               <ShoppingCart size={17} />
               {addingToCart ? "Adding..." : "Add to Cart"}
@@ -451,7 +452,7 @@ export default function ProductDetail({ product }: { product: any }) {
 
             <button
               type="button"
-              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2f3b31] px-5 py-3.5 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#3b493c] hover:shadow-lg hover:shadow-[#2f3b31]/20 active:scale-[0.98] lg:px-4 lg:py-2.5"
+              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-3.5 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-terracotta-dark hover:shadow-lg hover:shadow-terracotta/20 active:scale-[0.98] lg:px-4 lg:py-2.5"
             >
               <Zap size={17} />
               Buy Now
@@ -459,7 +460,7 @@ export default function ProductDetail({ product }: { product: any }) {
 
             <Link
               href={chatHref}
-              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#cfd6ca] bg-white/75 px-5 py-3.5 text-sm font-medium text-[#354034] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] lg:px-4 lg:py-2.5"
+              className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-warm bg-white/75 px-5 py-3.5 text-sm font-medium text-charcoal transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98] lg:px-4 lg:py-2.5"
             >
               <MessageCircle size={17} />
               Chat with Seller
@@ -472,7 +473,7 @@ export default function ProductDetail({ product }: { product: any }) {
               role={wishlistMessageIsError ? "alert" : "status"}
               className={`mt-3 rounded-xl px-4 py-3 text-sm ${
                 wishlistMessageIsError
-                  ? "bg-[#fbf1ef] text-[#9a534d]"
+                  ? "bg-terracotta-soft text-terracotta-dark"
                   : "bg-[#e8eee5] text-[#4f5c4d]"
               }`}
             >
@@ -501,7 +502,7 @@ export default function ProductDetail({ product }: { product: any }) {
               role={cartMessageIsError ? "alert" : "status"}
               className={`mt-3 rounded-xl px-4 py-3 text-sm ${
                 cartMessageIsError
-                  ? "bg-[#fbf1ef] text-[#9a534d]"
+                  ? "bg-terracotta-soft text-terracotta-dark"
                   : "bg-[#e8eee5] text-[#4f5c4d]"
               }`}
             >
@@ -580,7 +581,7 @@ export default function ProductDetail({ product }: { product: any }) {
               resetZoom();
             }}
             aria-label="Close image viewer"
-            className={`absolute right-4 top-4 z-30 rounded-full border border-black/10 bg-white/50 p-3 text-black shadow-lg shadow-black/5 backdrop-blur-xl hover:bg-white sm:right-6 sm:top-6 ${viewerButtonMotion}`}
+            className={`absolute right-4 top-4 z-30 rounded-full border border-black/10 bg-white/50 p-3 text-charcoal shadow-lg shadow-black/5 backdrop-blur-xl hover:bg-white sm:right-6 sm:top-6 ${viewerButtonMotion}`}
           >
             <X size={22} />
           </button>
@@ -593,7 +594,7 @@ export default function ProductDetail({ product }: { product: any }) {
                   prev();
                 }}
                 aria-label="Previous image"
-                className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-black/10 bg-white/50 p-3 text-black shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-300 ease-out hover:scale-[1.04] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:left-6 sm:p-4"
+                className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-black/10 bg-white/50 p-3 text-charcoal shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-300 ease-out hover:scale-[1.04] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:left-6 sm:p-4"
               >
                 <ChevronLeft size={22} />
               </button>
@@ -604,7 +605,7 @@ export default function ProductDetail({ product }: { product: any }) {
                   next();
                 }}
                 aria-label="Next image"
-                className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-black/10 bg-white/50 p-3 text-black shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-300 ease-out hover:scale-[1.04] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:right-6 sm:p-4"
+                className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-black/10 bg-white/50 p-3 text-charcoal shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-300 ease-out hover:scale-[1.04] hover:bg-white hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] sm:right-6 sm:p-4"
               >
                 <ChevronRight size={22} />
               </button>
@@ -683,12 +684,12 @@ export default function ProductDetail({ product }: { product: any }) {
                 setDragging(false);
               }}
             >
-              <div className="absolute left-4 top-4 z-20 flex items-center gap-3 rounded-2xl border border-black/10 bg-white/50 py-2 pl-4 pr-2 text-black shadow-lg shadow-black/5 backdrop-blur-xl sm:left-6 sm:top-6">
+              <div className="absolute left-4 top-4 z-20 flex items-center gap-3 rounded-2xl border border-black/10 bg-white/50 py-2 pl-4 pr-2 text-charcoal shadow-lg shadow-black/5 backdrop-blur-xl sm:left-6 sm:top-6">
                 <div className="min-w-0">
                   <p className="max-w-[35vw] truncate text-sm font-medium">
                     {product.title}
                   </p>
-                  <p className="text-xs text-black">
+                  <p className="text-xs text-charcoal">
                     {image + 1} / {product.gallery?.length || 1}
                   </p>
                 </div>
@@ -706,7 +707,7 @@ export default function ProductDetail({ product }: { product: any }) {
                     }
                   }}
                   aria-label="Zoom in"
-                  className={`rounded-full p-2 text-black hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
+                  className={`rounded-full p-2 text-charcoal hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
                 >
                   <ZoomIn size={18} />
                 </button>
@@ -723,7 +724,7 @@ export default function ProductDetail({ product }: { product: any }) {
                     }
                   }}
                   aria-label="Zoom out"
-                  className={`rounded-full p-2 text-black hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
+                  className={`rounded-full p-2 text-charcoal hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
                 >
                   <ZoomOut size={18} />
                 </button>
@@ -733,7 +734,7 @@ export default function ProductDetail({ product }: { product: any }) {
                     resetZoom();
                   }}
                   aria-label="Reset zoom"
-                  className={`rounded-full p-2 text-black hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
+                  className={`rounded-full p-2 text-charcoal hover:bg-white sm:p-2.5 ${viewerButtonMotion}`}
                 >
                   <RotateCcw size={17} />
                 </button>
@@ -784,7 +785,7 @@ export default function ProductDetail({ product }: { product: any }) {
                   ))}
                 </div>
               )}
-              <p className="rounded-full border border-black/10 bg-white/50 px-4 py-2 text-center text-[11px] text-black shadow-lg shadow-black/5 backdrop-blur-xl sm:text-xs">
+              <p className="rounded-full border border-black/10 bg-white/50 px-4 py-2 text-center text-[11px] text-charcoal shadow-lg shadow-black/5 backdrop-blur-xl sm:text-xs">
                 Click to zoom · Drag to explore · Scroll or +/- to adjust · Esc to close
               </p>
             </div>

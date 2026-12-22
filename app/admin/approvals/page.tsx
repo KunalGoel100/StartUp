@@ -126,42 +126,42 @@ export default function AdminApprovalsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
+    <main className="min-h-screen bg-ivory text-charcoal">
       <SiteHeader />
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
               Atelier Folk
             </p>
             <h1 className="mt-3 text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
               Seller applications
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#666d65]">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-ink">
               Review a maker’s practice and portfolio before granting access to
               publish dresses.
             </p>
           </div>
           <Link
             href="/"
-            className="rounded-full border border-[#dfe3da] bg-white px-4 py-2.5 text-sm font-medium text-[#465043] transition hover:bg-[#f4f7f1]"
+            className="rounded-full border border-warm bg-white px-4 py-2.5 text-sm font-medium text-muted-ink transition hover:bg-sage-soft"
           >
             Back to marketplace
           </Link>
         </div>
 
         {authLoading ? (
-          <div role="status" className="rounded-2xl bg-white p-6 text-sm text-[#697265]">
+          <div role="status" className="rounded-2xl bg-white p-6 text-sm text-muted-ink">
             Checking admin access...
           </div>
         ) : !isAdmin ? (
-          <div className="rounded-[1.5rem] border border-[#e6c9c4] bg-white p-6 sm:rounded-[2rem] sm:p-8">
+          <div className="rounded-[1.5rem] border border-terracotta-soft bg-white p-6 sm:rounded-[2rem] sm:p-8">
             <h2 className="text-xl font-medium">Admin access required</h2>
-            <p className="mt-2 text-sm leading-6 text-[#666d65]">
+            <p className="mt-2 text-sm leading-6 text-muted-ink">
               This area is only available to designated Atelier Folk admins.
             </p>
             {errorMessage && (
-              <p role="alert" className="mt-4 text-sm text-[#9a534d]">
+              <p role="alert" className="mt-4 text-sm text-terracotta-dark">
                 {errorMessage}
               </p>
             )}
@@ -177,8 +177,8 @@ export default function AdminApprovalsPage() {
                   onClick={() => setActiveStatus(status)}
                   className={`rounded-full px-4 py-2 text-sm font-medium capitalize transition ${
                     activeStatus === status
-                      ? "bg-[#2f3b31] text-white"
-                      : "border border-[#dfe3da] bg-white text-[#465043] hover:bg-[#f4f7f1]"
+                      ? "bg-terracotta text-white"
+                      : "border border-warm bg-white text-muted-ink hover:bg-sage-soft"
                   }`}
                 >
                   {status}
@@ -189,7 +189,7 @@ export default function AdminApprovalsPage() {
             {errorMessage && (
               <p
                 role="alert"
-                className="mb-5 rounded-xl border border-[#e6c9c4] bg-[#fbf1ef] px-4 py-3 text-sm text-[#9a534d]"
+                className="mb-5 rounded-xl border border-terracotta-soft bg-terracotta-soft px-4 py-3 text-sm text-terracotta-dark"
               >
                 {errorMessage}
               </p>
@@ -204,13 +204,13 @@ export default function AdminApprovalsPage() {
             )}
 
             {listLoading ? (
-              <div role="status" className="rounded-2xl bg-white p-6 text-sm text-[#697265]">
+              <div role="status" className="rounded-2xl bg-white p-6 text-sm text-muted-ink">
                 Loading applications...
               </div>
             ) : applications.length === 0 ? (
               <div className="rounded-[1.5rem] border border-black/5 bg-white p-8 text-center sm:rounded-[2rem]">
                 <p className="text-lg font-medium">No {activeStatus} applications</p>
-                <p className="mt-2 text-sm text-[#777d73]">
+                <p className="mt-2 text-sm text-muted-ink">
                   Applications will appear here when makers submit them.
                 </p>
               </div>
@@ -223,7 +223,7 @@ export default function AdminApprovalsPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#879080]">
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sage">
                           {application.city} · {application.status}
                         </p>
                         <h2 className="mt-2 text-2xl font-medium tracking-[-0.04em]">
@@ -231,18 +231,18 @@ export default function AdminApprovalsPage() {
                         </h2>
                         <a
                           href={`mailto:${application.contact_email}`}
-                          className="mt-1 inline-block text-sm text-[#52644f] underline decoration-[#c4cbbf] underline-offset-4"
+                          className="mt-1 inline-block text-sm text-[#52644f] underline decoration-sage underline-offset-4"
                         >
                           {application.contact_email}
                         </a>
                       </div>
-                      <p className="text-xs text-[#899083]">
+                      <p className="text-xs text-sage">
                         Submitted{" "}
                         {new Date(application.submitted_at).toLocaleDateString()}
                       </p>
                     </div>
 
-                    <p className="mt-5 whitespace-pre-wrap text-sm leading-7 text-[#596356]">
+                    <p className="mt-5 whitespace-pre-wrap text-sm leading-7 text-muted-ink">
                       {application.craft_description}
                     </p>
                     {application.portfolio_url && (
@@ -250,20 +250,20 @@ export default function AdminApprovalsPage() {
                         href={application.portfolio_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-4 inline-block break-all text-sm font-medium text-[#52644f] underline decoration-[#c4cbbf] underline-offset-4"
+                        className="mt-4 inline-block break-all text-sm font-medium text-[#52644f] underline decoration-sage underline-offset-4"
                       >
                         View portfolio
                       </a>
                     )}
                     {application.rejection_reason && (
-                      <p className="mt-4 rounded-xl bg-[#fbf1ef] p-3 text-sm text-[#805c57]">
+                      <p className="mt-4 rounded-xl bg-terracotta-soft p-3 text-sm text-[#805c57]">
                         Previous review note: {application.rejection_reason}
                       </p>
                     )}
 
                     {activeStatus === "pending" && (
                       <div className="mt-6 border-t border-black/5 pt-5">
-                        <label className="block text-sm font-medium text-[#4d544d]">
+                        <label className="block text-sm font-medium text-muted-ink">
                           Decline reason
                           <textarea
                             rows={2}
@@ -276,7 +276,7 @@ export default function AdminApprovalsPage() {
                               }))
                             }
                             placeholder="Tell the maker what needs clarification or improvement."
-                            className="mt-2 w-full resize-y rounded-xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm outline-none focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10"
+                            className="mt-2 w-full resize-y rounded-xl border border-warm bg-ivory px-4 py-3 text-sm outline-none focus:border-terracotta focus:ring-4 focus:ring-terracotta/15"
                           />
                         </label>
                         <div className="mt-4 flex flex-wrap justify-end gap-3">
@@ -284,7 +284,7 @@ export default function AdminApprovalsPage() {
                             type="button"
                             disabled={Boolean(reviewingId)}
                             onClick={() => void reviewApplication(application, "rejected")}
-                            className="rounded-full border border-[#e6c9c4] px-5 py-2.5 text-sm font-medium text-[#9a534d] transition hover:bg-[#fbf1ef] disabled:opacity-50"
+                            className="rounded-full border border-terracotta-soft px-5 py-2.5 text-sm font-medium text-terracotta-dark transition hover:bg-terracotta-soft disabled:opacity-50"
                           >
                             {reviewingId === application.id ? "Saving..." : "Decline"}
                           </button>
@@ -292,7 +292,7 @@ export default function AdminApprovalsPage() {
                             type="button"
                             disabled={Boolean(reviewingId)}
                             onClick={() => void reviewApplication(application, "approved")}
-                            className="rounded-full bg-[#2f3b31] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#202a23] disabled:opacity-50"
+                            className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-medium text-white transition hover:bg-terracotta-dark disabled:opacity-50"
                           >
                             {reviewingId === application.id ? "Saving..." : "Approve seller"}
                           </button>

@@ -3,7 +3,7 @@ import { ArrowUpRight, Compass, LockKeyhole, Scissors, UserRound } from "lucide-
 import SiteHeader from "@/components/SiteHeader";
 
 const linkStyle =
-  "group flex items-start justify-between gap-4 rounded-2xl border border-[#e9e9e2] bg-white p-4 transition hover:border-[#cbd3c5] hover:bg-[#fcfcf9]";
+  "group flex items-start justify-between gap-4 rounded-2xl border border-warm bg-white p-4 transition hover:border-sage hover:bg-ivory";
 
 const linkGroups = [
   {
@@ -68,17 +68,17 @@ const linkGroups = [
 
 export default function SitemapPage() {
   return (
-    <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
+    <main className="min-h-screen bg-ivory text-charcoal">
       <SiteHeader />
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
             Find your way
           </p>
           <h1 className="mt-3 text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
             Atelier Folk sitemap
           </h1>
-          <p className="mt-4 text-base leading-7 text-[#666d65]">
+          <p className="mt-4 text-base leading-7 text-muted-ink">
             Browse the main areas of the marketplace. Seller tools require an
             account, and publishing requires seller approval.
           </p>
@@ -91,12 +91,12 @@ export default function SitemapPage() {
               className="rounded-[1.5rem] border border-black/5 bg-white p-5 shadow-[0_20px_60px_rgba(42,49,39,0.04)] sm:rounded-[2rem] sm:p-7"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eef0ea] text-[#596f55]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage-soft text-[#596f55]">
                   <Icon size={18} />
                 </span>
                 <div>
                   <h2 className="text-xl font-medium tracking-[-0.03em]">{title}</h2>
-                  <p className="mt-1 text-sm leading-6 text-[#777d73]">{description}</p>
+                  <p className="mt-1 text-sm leading-6 text-muted-ink">{description}</p>
                 </div>
               </div>
 
@@ -105,10 +105,10 @@ export default function SitemapPage() {
                   <li key={link.label}>
                     <Link href={link.href} className={linkStyle}>
                       <span>
-                        <span className="block text-sm font-medium text-[#354034]">
+                        <span className="block text-sm font-medium text-charcoal">
                           {link.label}
                         </span>
-                        <span className="mt-1 block text-xs leading-5 text-[#777d73]">
+                        <span className="mt-1 block text-xs leading-5 text-muted-ink">
                           {link.detail}
                         </span>
                       </span>

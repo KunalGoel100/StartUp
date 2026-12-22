@@ -101,7 +101,7 @@ export default function CollectionPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#f8f7f3]">
+      <main className="min-h-screen bg-ivory">
         <SiteHeader />
         <div role="status" className="p-10 text-center">Loading dress...</div>
       </main>
@@ -110,13 +110,13 @@ export default function CollectionPage() {
 
   if (notFound || loadError || !product) {
     return (
-      <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
+      <main className="min-h-screen bg-ivory text-charcoal">
         <SiteHeader />
         <section className="mx-auto max-w-xl px-5 py-20 text-center">
           <h1 className="text-2xl font-medium">
             {notFound ? "Dress not found" : "We couldn't load this dress"}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-[#71786e]">
+          <p className="mt-3 text-sm leading-6 text-muted-ink">
             {notFound
               ? "This dress may have been removed or the link may be incorrect."
               : "Please check your connection and try again."}
@@ -125,14 +125,14 @@ export default function CollectionPage() {
             <button
               type="button"
               onClick={() => void loadDress()}
-              className="mt-6 rounded-full border border-[#dfe3da] bg-white px-5 py-3 text-sm font-medium text-[#465043] transition hover:bg-[#f4f7f1]"
+              className="mt-6 rounded-full border border-warm bg-white px-5 py-3 text-sm font-medium text-muted-ink transition hover:bg-sage-soft"
             >
               Try again
             </button>
           )}
           <Link
             href="/"
-            className="mt-6 inline-flex rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#3b493c]"
+            className="mt-6 inline-flex rounded-full bg-terracotta px-5 py-3 text-sm font-medium text-white transition hover:bg-terracotta-dark"
           >
             Back to all dresses
           </Link>
@@ -142,7 +142,7 @@ export default function CollectionPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
+    <main className="min-h-screen bg-ivory text-charcoal">
       <SiteHeader />
       <ProductDetail product={product} />
     </main>

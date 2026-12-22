@@ -133,20 +133,20 @@ export default function ChatWindow({
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-white">
       {/* Header */}
-      <header className="relative z-20 flex items-center gap-3 border-b border-[#efefef] px-4 py-3">
+      <header className="relative z-20 flex items-center gap-3 border-b border-warm px-4 py-3">
         <button
           type="button"
           onClick={onBack}
           aria-label="Back to messages"
-          className="-ml-1 rounded-full p-1 text-black md:hidden"
+          className="-ml-1 rounded-full p-1 text-charcoal md:hidden"
         >
           <ArrowLeft size={24} />
         </button>
         <Link href={`/profile?id=${otherUser.id}`} className="flex min-w-0 flex-1 items-center gap-3">
           <ChatAvatar user={otherUser} size="sm" online={online} />
           <span className="min-w-0">
-            <span className="block truncate text-base font-semibold text-black">{otherUser.name}</span>
-            <span aria-live="polite" className="block truncate text-xs text-[#737373]">
+            <span className="block truncate text-base font-semibold text-charcoal">{otherUser.name}</span>
+            <span aria-live="polite" className="block truncate text-xs text-muted-ink">
               {blocked ? "Blocked" : activityLabel(otherUser, otherInChat, otherIsTyping, now)}
             </span>
           </span>
@@ -156,16 +156,16 @@ export default function ChatWindow({
           onClick={() => setDetailsOpen((open) => !open)}
           aria-label="Conversation details"
           aria-expanded={detailsOpen}
-          className={`rounded-full p-1.5 ${detailsOpen ? "text-black" : "text-black hover:text-[#737373]"}`}
+          className={`rounded-full p-1.5 ${detailsOpen ? "text-charcoal" : "text-charcoal hover:text-muted-ink"}`}
         >
           <Info size={24} strokeWidth={detailsOpen ? 2.4 : 1.8} />
         </button>
       </header>
 
       {notice && (
-        <div role="status" className="flex items-center justify-between gap-3 bg-[#fafafa] px-4 py-2 text-sm text-black">
+        <div role="status" className="flex items-center justify-between gap-3 bg-ivory px-4 py-2 text-sm text-charcoal">
           {notice}
-          <button type="button" onClick={() => setNotice("")} aria-label="Dismiss" className="rounded-full p-1 text-[#737373] hover:text-black">
+          <button type="button" onClick={() => setNotice("")} aria-label="Dismiss" className="rounded-full p-1 text-muted-ink hover:text-charcoal">
             <X size={14} />
           </button>
         </div>
@@ -194,32 +194,32 @@ export default function ChatWindow({
             {/* Instagram-style profile intro at the top of the thread */}
             <div className="mb-8 flex flex-col items-center text-center">
               <ChatAvatar user={otherUser} size="lg" />
-              <p className="mt-3 text-xl font-semibold text-black">{otherUser.name}</p>
-              <p className="text-sm text-[#737373]">{subtitle}</p>
+              <p className="mt-3 text-xl font-semibold text-charcoal">{otherUser.name}</p>
+              <p className="text-sm text-muted-ink">{subtitle}</p>
               <Link
                 href={`/profile?id=${otherUser.id}`}
-                className="mt-4 rounded-lg bg-[#efefef] px-4 py-1.5 text-sm font-semibold text-black transition hover:bg-[#dbdbdb]"
+                className="mt-4 rounded-lg bg-cream px-4 py-1.5 text-sm font-semibold text-charcoal transition hover:bg-sage-soft"
               >
                 View profile
               </Link>
               {dress && (
                 <Link
                   href={`/collections/${dress.id}`}
-                  className="mt-5 flex w-full max-w-xs items-center gap-3 rounded-2xl border border-[#efefef] p-2 text-left transition hover:bg-[#fafafa]"
+                  className="mt-5 flex w-full max-w-xs items-center gap-3 rounded-2xl border border-warm p-2 text-left transition hover:bg-ivory"
                 >
                   {dress.imageUrl ? (
                     <img src={dress.imageUrl} alt="" className="h-14 w-11 rounded-lg object-cover" />
                   ) : (
-                    <span className="h-14 w-11 rounded-lg bg-[#efefef]" />
+                    <span className="h-14 w-11 rounded-lg bg-cream" />
                   )}
                   <span className="min-w-0">
-                    <span className="block text-xs text-[#737373]">Chatting about</span>
-                    <span className="block truncate text-sm font-semibold text-black">{dress.title}</span>
-                    <span className="block text-xs text-[#737373]">{formatPrice(dress.price)}</span>
+                    <span className="block text-xs text-muted-ink">Chatting about</span>
+                    <span className="block truncate text-sm font-semibold text-charcoal">{dress.title}</span>
+                    <span className="block text-xs text-muted-ink">{formatPrice(dress.price)}</span>
                   </span>
                 </Link>
               )}
-              <p className="mt-4 flex max-w-sm items-start gap-1.5 text-xs leading-5 text-[#737373]">
+              <p className="mt-4 flex max-w-sm items-start gap-1.5 text-xs leading-5 text-muted-ink">
                 <Lock size={12} className="mt-[3px] shrink-0" />
                 <span>
                   Only you and {firstName} can see this chat. Never share phone numbers, addresses or payment
@@ -228,7 +228,7 @@ export default function ChatWindow({
               </p>
             </div>
 
-            {loading && <p className="py-6 text-center text-sm text-[#737373]">Loading messages…</p>}
+            {loading && <p className="py-6 text-center text-sm text-muted-ink">Loading messages…</p>}
 
             {messages.map((message, index) => {
               const prev = messages[index - 1];
@@ -246,7 +246,7 @@ export default function ChatWindow({
               return (
                 <Fragment key={message.id}>
                   {showSeparator && (
-                    <p className="py-3 text-center text-xs font-medium text-[#737373]">{formatSeparator(message.createdAt)}</p>
+                    <p className="py-3 text-center text-xs font-medium text-muted-ink">{formatSeparator(message.createdAt)}</p>
                   )}
                   <div className={`rounded-2xl transition-colors duration-700 ${highlightId === message.id ? "bg-[#fff6d6]" : ""}`}>
                     <MessageBubble
@@ -283,7 +283,7 @@ export default function ChatWindow({
                     />
                   </div>
                   {message.id === showStatusFor && (
-                    <p className="-mt-1 mb-2 pr-1 text-right text-xs text-[#737373]">{seen ? "Seen" : "Sent"}</p>
+                    <p className="-mt-1 mb-2 pr-1 text-right text-xs text-muted-ink">{seen ? "Seen" : "Sent"}</p>
                   )}
                 </Fragment>
               );
@@ -292,7 +292,7 @@ export default function ChatWindow({
             {otherIsTyping && !blocked && (
               <div className="mb-2 flex items-end gap-2" aria-label={`${otherUser.name} is typing`}>
                 <ChatAvatar user={otherUser} size="xs" />
-                <div className="flex gap-1 rounded-[22px] bg-[#efefef] px-4 py-3.5">
+                <div className="flex gap-1 rounded-[22px] bg-cream px-4 py-3.5">
                   {[0, 150, 300].map((delay) => (
                     <span
                       key={delay}
@@ -389,15 +389,15 @@ function DetailsPanel({
   onToggleBlock: () => void;
 }) {
   const { otherUser, dress } = conversation;
-  const row = "flex w-full items-center px-5 py-3.5 text-left text-[15px] hover:bg-[#fafafa]";
+  const row = "flex w-full items-center px-5 py-3.5 text-left text-[15px] hover:bg-ivory";
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <p className="px-5 pb-2 pt-5 text-base font-semibold text-black">Details</p>
-      <Link href={`/profile?id=${otherUser.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-[#fafafa]">
+      <p className="px-5 pb-2 pt-5 text-base font-semibold text-charcoal">Details</p>
+      <Link href={`/profile?id=${otherUser.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-ivory">
         <ChatAvatar user={otherUser} size="md" />
         <span className="min-w-0">
-          <span className="block truncate font-semibold text-black">{otherUser.name}</span>
-          <span className="block text-sm text-[#737373]">
+          <span className="block truncate font-semibold text-charcoal">{otherUser.name}</span>
+          <span className="block text-sm text-muted-ink">
             {conversation.myRole === "buyer" ? "Maker" : "Customer"}
             {otherUser.city ? ` · ${otherUser.city}` : ""}
           </span>
@@ -408,23 +408,23 @@ function DetailsPanel({
           {dress.imageUrl ? (
             <img src={dress.imageUrl} alt="" className="h-12 w-10 rounded-md object-cover" />
           ) : (
-            <span className="h-12 w-10 rounded-md bg-[#efefef]" />
+            <span className="h-12 w-10 rounded-md bg-cream" />
           )}
           <span className="min-w-0">
-            <span className="block truncate font-semibold text-black">{dress.title}</span>
-            <span className="block text-sm text-[#737373]">{formatPrice(dress.price)} · View dress</span>
+            <span className="block truncate font-semibold text-charcoal">{dress.title}</span>
+            <span className="block text-sm text-muted-ink">{formatPrice(dress.price)} · View dress</span>
           </span>
         </Link>
       )}
-      <div className="mt-3 border-t border-[#efefef] pt-2">
-        <button type="button" onClick={onReport} className={`${row} text-[#ed4956]`}>
+      <div className="mt-3 border-t border-warm pt-2">
+        <button type="button" onClick={onReport} className={`${row} text-terracotta`}>
           Report
         </button>
-        <button type="button" onClick={onToggleBlock} className={`${row} text-[#ed4956]`}>
+        <button type="button" onClick={onToggleBlock} className={`${row} text-terracotta`}>
           {conversation.blockedByMe ? "Unblock" : "Block"}
         </button>
       </div>
-      <p className="flex items-start gap-1.5 px-5 py-4 text-xs leading-5 text-[#737373]">
+      <p className="flex items-start gap-1.5 px-5 py-4 text-xs leading-5 text-muted-ink">
         <Lock size={12} className="mt-[3px] shrink-0" />
         Only you and {otherUser.name.split(" ")[0]} can see this chat. If you report it, the Atelier Folk safety
         team can review it.
@@ -471,19 +471,19 @@ function ReportDialog({
         }}
         className="w-full max-w-md overflow-hidden rounded-xl bg-white"
       >
-        <div className="flex items-center justify-between border-b border-[#efefef] px-4 py-3">
+        <div className="flex items-center justify-between border-b border-warm px-4 py-3">
           <span className="w-6" />
-          <h2 id="report-title" className="text-base font-semibold text-black">Report</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-black">
+          <h2 id="report-title" className="text-base font-semibold text-charcoal">Report</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-charcoal">
             <X size={22} />
           </button>
         </div>
-        <p className="px-4 pb-1 pt-4 font-semibold text-black">Why are you reporting this chat with {name}?</p>
-        <p className="px-4 text-sm text-[#737373]">{name} won’t know who reported it.</p>
+        <p className="px-4 pb-1 pt-4 font-semibold text-charcoal">Why are you reporting this chat with {name}?</p>
+        <p className="px-4 text-sm text-muted-ink">{name} won’t know who reported it.</p>
         <fieldset className="mt-3">
           <legend className="sr-only">Reason</legend>
           {REPORT_REASONS.map((option) => (
-            <label key={option} className="flex cursor-pointer items-center justify-between gap-3 border-t border-[#efefef] px-4 py-3 text-sm text-black hover:bg-[#fafafa]">
+            <label key={option} className="flex cursor-pointer items-center justify-between gap-3 border-t border-warm px-4 py-3 text-sm text-charcoal hover:bg-ivory">
               {option}
               <input
                 type="radio"
@@ -491,12 +491,12 @@ function ReportDialog({
                 value={option}
                 checked={reason === option}
                 onChange={() => setReason(option)}
-                className="h-4 w-4 shrink-0 accent-[#0095f6]"
+                className="h-4 w-4 shrink-0 accent-terracotta"
               />
             </label>
           ))}
         </fieldset>
-        <div className="border-t border-[#efefef] px-4 py-3">
+        <div className="border-t border-warm px-4 py-3">
           <textarea
             value={details}
             onChange={(event) => setDetails(event.target.value)}
@@ -508,7 +508,7 @@ function ReportDialog({
           <button
             type="submit"
             disabled={!reason || sending}
-            className="mt-2 w-full rounded-lg bg-[#0095f6] py-2 text-sm font-semibold text-white transition hover:bg-[#1877f2] disabled:opacity-40"
+            className="mt-2 w-full rounded-lg bg-terracotta py-2 text-sm font-semibold text-white transition hover:bg-terracotta-dark disabled:opacity-40"
           >
             {sending ? "Sending…" : "Submit report"}
           </button>

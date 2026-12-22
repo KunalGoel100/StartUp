@@ -168,10 +168,10 @@ export default function MessageComposer({
 
   if (blockedNotice) {
     return (
-      <div className="border-t border-[#efefef] px-4 py-4 text-center text-sm text-[#737373]">
+      <div className="border-t border-warm px-4 py-4 text-center text-sm text-muted-ink">
         {blockedNotice}{" "}
         {onUnblock && (
-          <button type="button" onClick={onUnblock} className="font-semibold text-[#0095f6] hover:text-[#00376b]">
+          <button type="button" onClick={onUnblock} className="font-semibold text-terracotta hover:text-terracotta-dark">
             Unblock
           </button>
         )}
@@ -186,10 +186,10 @@ export default function MessageComposer({
       {(editingMessage || replyingTo) && (
         <div className="mb-2 flex items-center gap-3 px-1 text-[13px]">
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-black">
+            <p className="font-semibold text-charcoal">
               {editingMessage ? "Editing message" : `Replying to ${replyingTo!.authorName === "You" ? "yourself" : replyingTo!.authorName}`}
             </p>
-            <p className="truncate text-[#737373]">
+            <p className="truncate text-muted-ink">
               {editingMessage ? editingMessage.body : replyingTo!.message.body || "Photo"}
             </p>
           </div>
@@ -197,7 +197,7 @@ export default function MessageComposer({
             type="button"
             onClick={editingMessage ? onCancelEdit : onCancelReply}
             aria-label={editingMessage ? "Cancel editing" : "Cancel reply"}
-            className="rounded-full p-1 text-[#737373] hover:text-black"
+            className="rounded-full p-1 text-muted-ink hover:text-charcoal"
           >
             <X size={18} />
           </button>
@@ -206,7 +206,7 @@ export default function MessageComposer({
 
       {safetyWarning && (
         <div role="alert" className="mb-2 flex gap-3 rounded-2xl bg-[#fff1f2] px-3.5 py-3 text-sm">
-          <ShieldAlert size={18} className="mt-0.5 shrink-0 text-[#ed4956]" />
+          <ShieldAlert size={18} className="mt-0.5 shrink-0 text-terracotta" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-[#b4232f]">This message looks like it contains {safetyWarning}.</p>
             <p className="mt-0.5 text-xs leading-5 text-[#9f3a43]">
@@ -227,7 +227,7 @@ export default function MessageComposer({
       )}
 
       {error && (
-        <p role="alert" className="mb-2 px-2 text-xs text-[#ed4956]">
+        <p role="alert" className="mb-2 px-2 text-xs text-terracotta">
           {error}
         </p>
       )}
@@ -280,14 +280,14 @@ export default function MessageComposer({
             }}
             placeholder={editingMessage ? "Edit message…" : "Message…"}
             aria-label={editingMessage ? "Edit message" : "Message"}
-            className="max-h-[120px] min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2 text-[15px] leading-6 text-black outline-none placeholder:text-[#737373]"
+            className="max-h-[120px] min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2 text-[15px] leading-6 text-charcoal outline-none placeholder:text-muted-ink"
           />
 
           {hasContent ? (
             <button
               type="submit"
               disabled={busy}
-              className="mb-1 px-3 py-1.5 text-sm font-semibold text-[#0095f6] transition hover:text-[#00376b] disabled:opacity-50"
+              className="mb-1 px-3 py-1.5 text-sm font-semibold text-terracotta transition hover:text-terracotta-dark disabled:opacity-50"
             >
               {editingMessage ? "Save" : "Send"}
             </button>
@@ -311,7 +311,7 @@ export default function MessageComposer({
                   disabled={busy}
                   aria-label="Send pictures"
                   title="Send pictures (up to 4). Location data is removed automatically."
-                  className="mb-1 rounded-full p-2 text-black transition hover:text-[#737373] disabled:opacity-50"
+                  className="mb-1 rounded-full p-2 text-charcoal transition hover:text-muted-ink disabled:opacity-50"
                 >
                   <ImageIcon size={22} strokeWidth={1.8} />
                 </button>
@@ -321,7 +321,7 @@ export default function MessageComposer({
         </form>
       </div>
       {text.length > MAX_LENGTH - 200 && (
-        <p className={`mt-1 px-3 text-right text-[11px] ${text.length >= MAX_LENGTH ? "text-[#ed4956]" : "text-[#737373]"}`}>
+        <p className={`mt-1 px-3 text-right text-[11px] ${text.length >= MAX_LENGTH ? "text-terracotta" : "text-muted-ink"}`}>
           {text.length}/{MAX_LENGTH}
         </p>
       )}

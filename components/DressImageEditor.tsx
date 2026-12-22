@@ -114,18 +114,18 @@ export default function DressImageEditor({
   }
 
   return (
-    <section className="space-y-5 rounded-[1.5rem] border border-[#dfe3da] bg-[#f9f8f5] p-4 sm:rounded-[2rem] sm:p-6">
+    <section className="space-y-5 rounded-[1.5rem] border border-warm bg-ivory p-4 sm:rounded-[2rem] sm:p-6">
       <div>
-        <p className="text-sm font-medium text-[#4d544d]">Dress photos</p>
-        <p className="mt-1 text-xs leading-5 text-[#777d73]">
+        <p className="text-sm font-medium text-muted-ink">Dress photos</p>
+        <p className="mt-1 text-xs leading-5 text-muted-ink">
           Drag photos to arrange them, or use the arrows. Choose one as your
           cover photo. Full image keeps the whole photo with padding; fill frame
           crops to fill the card.
         </p>
       </div>
 
-      <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#ccd3c7] bg-white px-4 py-6 text-center transition hover:bg-[#f4f7f1]">
-        <span className="rounded-full bg-[#eef0ea] px-4 py-2 text-sm font-medium text-[#2f3b31]">
+      <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-warm bg-white px-4 py-6 text-center transition hover:bg-sage-soft">
+        <span className="rounded-full bg-sage-soft px-4 py-2 text-sm font-medium text-charcoal">
           Add dress images
         </span>
         <span className="text-xs text-[#656d64]">Choose one or more photos</span>
@@ -160,7 +160,7 @@ export default function DressImageEditor({
               <img
                 src={image.previewUrl}
                 alt={`Dress photo ${index + 1}${image.isCover ? ", cover photo" : ""}`}
-                className={`aspect-[4/5] w-full bg-[#f4f1eb] ${
+                className={`aspect-[4/5] w-full bg-cream ${
                   image.fitMode === "contain" ? "object-contain p-2" : "object-cover"
                 }`}
               />
@@ -177,11 +177,11 @@ export default function DressImageEditor({
                     onDragEnd={() => setDraggingId(null)}
                     aria-label={`Drag to reorder image ${index + 1}`}
                     title="Drag to arrange"
-                    className="cursor-grab touch-none rounded-lg p-2 text-[#777d73] hover:bg-[#f4f7f1] active:cursor-grabbing"
+                    className="cursor-grab touch-none rounded-lg p-2 text-muted-ink hover:bg-sage-soft active:cursor-grabbing"
                   >
                     <GripVertical size={16} />
                   </button>
-                  <span className="truncate text-xs font-medium text-[#596356]">
+                  <span className="truncate text-xs font-medium text-muted-ink">
                     Photo {index + 1}
                   </span>
                 </div>
@@ -192,7 +192,7 @@ export default function DressImageEditor({
                     disabled={index === 0}
                     aria-label={`Move photo ${index + 1} earlier`}
                     title="Move earlier"
-                    className="rounded-lg p-2 text-[#596356] hover:bg-[#f4f7f1] disabled:cursor-not-allowed disabled:opacity-30"
+                    className="rounded-lg p-2 text-muted-ink hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ArrowUp size={15} />
                   </button>
@@ -202,7 +202,7 @@ export default function DressImageEditor({
                     disabled={index === images.length - 1}
                     aria-label={`Move photo ${index + 1} later`}
                     title="Move later"
-                    className="rounded-lg p-2 text-[#596356] hover:bg-[#f4f7f1] disabled:cursor-not-allowed disabled:opacity-30"
+                    className="rounded-lg p-2 text-muted-ink hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ArrowDown size={15} />
                   </button>
@@ -217,8 +217,8 @@ export default function DressImageEditor({
                     }
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition ${
                       image.isCover
-                        ? "bg-[#eef0ea] text-[#465d42]"
-                        : "border border-[#dfe3da] text-[#777d73] hover:bg-[#f4f7f1]"
+                        ? "bg-sage-soft text-[#465d42]"
+                        : "border border-warm text-muted-ink hover:bg-sage-soft"
                     }`}
                   >
                     <Star size={13} fill={image.isCover ? "currentColor" : "none"} />
@@ -229,7 +229,7 @@ export default function DressImageEditor({
                     onClick={() => removeImage(image.id)}
                     aria-label={`Remove photo ${index + 1}`}
                     title="Remove photo"
-                    className="rounded-lg p-2 text-[#8b625c] transition hover:bg-[#fbf1ef]"
+                    className="rounded-lg p-2 text-[#8b625c] transition hover:bg-terracotta-soft"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -242,8 +242,8 @@ export default function DressImageEditor({
                   aria-pressed={image.fitMode === "contain"}
                   className={`rounded-xl px-2 py-2 text-xs font-medium transition ${
                     image.fitMode === "contain"
-                      ? "bg-[#eef0ea] text-[#465d42]"
-                      : "text-[#777d73] hover:bg-[#f8f7f3]"
+                      ? "bg-sage-soft text-[#465d42]"
+                      : "text-muted-ink hover:bg-ivory"
                   }`}
                 >
                   Full image
@@ -254,8 +254,8 @@ export default function DressImageEditor({
                   aria-pressed={image.fitMode === "cover"}
                   className={`rounded-xl px-2 py-2 text-xs font-medium transition ${
                     image.fitMode === "cover"
-                      ? "bg-[#eef0ea] text-[#465d42]"
-                      : "text-[#777d73] hover:bg-[#f8f7f3]"
+                      ? "bg-sage-soft text-[#465d42]"
+                      : "text-muted-ink hover:bg-ivory"
                   }`}
                 >
                   Fill frame

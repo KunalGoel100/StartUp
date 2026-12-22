@@ -33,7 +33,7 @@ export default function DressCard({ dress, actions }: DressCardProps) {
         <CardImage
           src={image}
           alt={dress.title}
-          className={`aspect-[3/4] w-full bg-[#f4f1eb] ${
+          className={`aspect-[3/4] w-full bg-cream ${
             coverImage?.fit_mode === "contain"
               ? "object-contain p-3"
               : "object-cover"
@@ -43,22 +43,22 @@ export default function DressCard({ dress, actions }: DressCardProps) {
         <div className="p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-xs uppercase tracking-[0.15em] text-[#899083]">
+              <p className="truncate text-xs uppercase tracking-[0.15em] text-sage">
                 {dress.category || "Handmade Dresses"}
               </p>
 
-              <h3 className="mt-1.5 line-clamp-2 text-sm leading-5 font-medium text-black">
+              <h3 className="mt-1.5 line-clamp-2 text-sm leading-5 font-medium text-charcoal">
                 {dress.title}
               </h3>
 
               {dress.description && (
-                <p className="mt-1.5 line-clamp-2 text-xs leading-4 text-[#777d73]">
+                <p className="mt-1.5 line-clamp-2 text-xs leading-4 text-muted-ink">
                   {dress.description}
                 </p>
               )}
             </div>
 
-            <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-[#2f3a2f]">
+            <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-charcoal">
               ₹{dress.price}
             </span>
           </div>

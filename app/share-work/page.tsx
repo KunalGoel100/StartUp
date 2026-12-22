@@ -227,7 +227,7 @@ export default function ShareWorkPage() {
 
   if (authLoading || !user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f8f7f3] px-4 text-[#596356]">
+      <main className="flex min-h-screen items-center justify-center bg-ivory px-4 text-muted-ink">
         <div className="max-w-sm text-center">
           <p role={authError ? "alert" : "status"} className="text-sm leading-6">
             {authError || (authLoading ? "Checking your sign-in..." : "Please sign in to share your work.")}
@@ -235,7 +235,7 @@ export default function ShareWorkPage() {
           {!authLoading && (
             <Link
               href="/login"
-              className="mt-5 inline-flex rounded-full bg-[#2f3b31] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#202a23]"
+              className="mt-5 inline-flex rounded-full bg-terracotta px-5 py-2.5 text-sm font-medium text-white transition hover:bg-terracotta-dark"
             >
               Go to login
             </Link>
@@ -246,15 +246,15 @@ export default function ShareWorkPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
-      <header className="border-b border-black/5 bg-[#f8f7f3]/90 backdrop-blur-xl">
+    <main className="min-h-screen bg-ivory text-charcoal">
+      <header className="border-b border-black/5 bg-ivory/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4 lg:px-8">
           <Link href="/" className="text-xl font-semibold tracking-[-0.04em]">
             Atelier Folk
           </Link>
           <Link
             href="/"
-            className="rounded-full border border-[#dfe3da] bg-white px-4 py-2 text-sm font-medium text-[#2f3b31]"
+            className="rounded-full border border-warm bg-white px-4 py-2 text-sm font-medium text-charcoal"
           >
             Back to home
           </Link>
@@ -263,17 +263,17 @@ export default function ShareWorkPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-12 lg:px-8">
         <div className="mb-6 sm:mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
             Share your work
           </p>
           <h1 className="mt-3 text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
             Apply to feature your next dress.
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-[#666d65]">
+          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-ink">
             Tell us about your design, add your collection details, and upload inspiration images.
           </p>
           {user && (
-            <p className="mt-4 text-sm text-[#666d65]">
+            <p className="mt-4 text-sm text-muted-ink">
               Logged in as: <strong>{user.email}</strong>
             </p>
           )}
@@ -282,7 +282,7 @@ export default function ShareWorkPage() {
         <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-6 rounded-[1.5rem] border border-black/5 bg-white p-5 shadow-[0_24px_70px_rgba(42,49,39,0.05)] sm:rounded-[2rem] sm:p-8">
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 Maker name
                 <input
                   type="text"
@@ -290,11 +290,11 @@ export default function ShareWorkPage() {
                   value={form.makerName}
                   onChange={handleInputChange}
                   placeholder="Aisha Verma"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 City
                 <input
                   type="text"
@@ -302,13 +302,13 @@ export default function ShareWorkPage() {
                   value={form.city}
                   onChange={handleInputChange}
                   placeholder="Mumbai"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
                 />
               </label>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 Email
                 <input
                   type="email"
@@ -316,11 +316,11 @@ export default function ShareWorkPage() {
                   value={form.email}
                   onChange={handleInputChange}
                   placeholder="hello@atelierfolk.com"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 Dress title
                 <input
                   type="text"
@@ -328,13 +328,13 @@ export default function ShareWorkPage() {
                   value={form.dressTitle}
                   onChange={handleInputChange}
                   placeholder="The Linen Study"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
                 />
               </label>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 Category
                 <select
                   name="category"
@@ -347,7 +347,7 @@ export default function ShareWorkPage() {
                       category: event.target.value,
                     }))
                   }
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
                 >
                   <option value="" disabled>
                     {categoriesLoading
@@ -361,13 +361,13 @@ export default function ShareWorkPage() {
                   ))}
                 </select>
                 {categoriesError && (
-                  <span role="alert" className="mt-1 block text-xs text-[#9a534d]">
+                  <span role="alert" className="mt-1 block text-xs text-terracotta-dark">
                     {categoriesError}
                   </span>
                 )}
               </label>
 
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 Price
                 <input
                   type="text"
@@ -375,13 +375,13 @@ export default function ShareWorkPage() {
                   value={form.price}
                   onChange={handleInputChange}
                   placeholder="₹4,800"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
                 />
               </label>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-[#4d544d]">
+              <label className="block text-sm font-medium text-muted-ink">
                 Materials
                 <input
                   type="text"
@@ -389,17 +389,17 @@ export default function ShareWorkPage() {
                   value={form.materials}
                   onChange={handleInputChange}
                   placeholder="100% pre-washed linen"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
                 />
               </label>
 
-              <div className="block text-sm font-medium text-[#4d544d]">
+              <div className="block text-sm font-medium text-muted-ink">
                 Sizes
                 <select
                   value=""
                   onChange={(event) => addSize(event.target.value)}
                   aria-label="Choose a standard size"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10"
+                  className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none focus:border-terracotta focus:ring-4 focus:ring-terracotta/15"
                 >
                   <option value="">Choose a standard size</option>
                   {["XS", "S", "M", "L", "XL", "XXL", "Free Size"].map((size) => (
@@ -422,13 +422,13 @@ export default function ShareWorkPage() {
                     }}
                     placeholder="Or enter a custom size"
                     aria-label="Enter a custom size"
-                    className="min-w-0 flex-1 rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196] focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10"
+                    className="min-w-0 flex-1 rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196] focus:border-terracotta focus:ring-4 focus:ring-terracotta/15"
                   />
                   <button
                     type="button"
                     onClick={() => addSize(customSize)}
                     disabled={!customSize.trim()}
-                    className="shrink-0 rounded-full border border-[#dfe3da] px-4 py-2 text-sm font-medium text-[#465043] transition hover:bg-[#f4f7f1] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="shrink-0 rounded-full border border-warm px-4 py-2 text-sm font-medium text-muted-ink transition hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Add
                   </button>
@@ -439,14 +439,14 @@ export default function ShareWorkPage() {
                     {form.sizes.split(",").map((size) => size.trim()).filter(Boolean).map((size) => (
                       <span
                         key={size}
-                        className="inline-flex items-center gap-2 rounded-full bg-[#eef0ea] px-3 py-1.5 text-xs font-medium text-[#465043]"
+                        className="inline-flex items-center gap-2 rounded-full bg-sage-soft px-3 py-1.5 text-xs font-medium text-muted-ink"
                       >
                         {size}
                         <button
                           type="button"
                           onClick={() => removeSize(size)}
                           aria-label={`Remove size ${size}`}
-                          className="text-[#788171] transition hover:text-[#9a534d]"
+                          className="text-sage transition hover:text-terracotta-dark"
                         >
                           ×
                         </button>
@@ -457,7 +457,7 @@ export default function ShareWorkPage() {
               </div>
             </div>
 
-            <label className="block text-sm font-medium text-[#4d544d]">
+            <label className="block text-sm font-medium text-muted-ink">
               Lead time
               <input
                 type="text"
@@ -465,11 +465,11 @@ export default function ShareWorkPage() {
                 value={form.leadTime}
                 onChange={handleInputChange}
                 placeholder="Made to order in 10–14 days"
-                className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
               />
             </label>
 
-            <label className="block text-sm font-medium text-[#4d544d]">
+            <label className="block text-sm font-medium text-muted-ink">
               Description
               <textarea
                 name="description"
@@ -477,11 +477,11 @@ export default function ShareWorkPage() {
                 onChange={handleInputChange}
                 rows={4}
                 placeholder="Describe the dress, silhouette, feel, and who it is for."
-                className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
               />
             </label>
 
-            <label className="block text-sm font-medium text-[#4d544d]">
+            <label className="block text-sm font-medium text-muted-ink">
               Story behind the piece
               <textarea
                 name="story"
@@ -489,7 +489,7 @@ export default function ShareWorkPage() {
                 onChange={handleInputChange}
                 rows={4}
                 placeholder="Share the inspiration, process, and what makes this design special."
-                className="mt-2 w-full rounded-2xl border border-[#dfe3da] bg-[#f9f8f5] px-4 py-3 text-sm text-[#2d312d] outline-none placeholder:text-[#9aa196]"
+                className="mt-2 w-full rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm text-charcoal outline-none placeholder:text-[#9aa196]"
               />
             </label>
 
@@ -498,7 +498,7 @@ export default function ShareWorkPage() {
             {submitError && (
               <p
                 role="alert"
-                className="rounded-xl border border-[#e6c9c4] bg-[#fbf1ef] px-4 py-3 text-sm text-[#9a534d]"
+                className="rounded-xl border border-terracotta-soft bg-terracotta-soft px-4 py-3 text-sm text-terracotta-dark"
               >
                 {submitError}
               </p>
@@ -507,15 +507,15 @@ export default function ShareWorkPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#202a23] disabled:cursor-wait disabled:opacity-60"
+              className="w-full rounded-full bg-terracotta px-5 py-3 text-sm font-medium text-white transition hover:bg-terracotta-dark disabled:cursor-wait disabled:opacity-60"
             >
               {isSubmitting ? "Publishing dress..." : "Publish Dress"}
             </button>
           </div>
 
           <aside className="space-y-6">
-            <div className="rounded-[2rem] bg-[#eef0ea] p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">Application checklist</p>
+            <div className="rounded-[2rem] bg-sage-soft p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">Application checklist</p>
               <ul className="mt-4 space-y-3 text-sm leading-6 text-[#5f675d]">
                 <li>• Add a clear dress title and material notes.</li>
                 <li>• Share your inspiration or story behind the design.</li>
@@ -524,14 +524,14 @@ export default function ShareWorkPage() {
               </ul>
             </div>
 
-            <div className="rounded-[2rem] border border-[#dfe3da] bg-white p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">Preview</p>
+            <div className="rounded-[2rem] border border-warm bg-white p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">Preview</p>
               <div className="mt-4 overflow-hidden rounded-[1.75rem] bg-white shadow-[0_18px_55px_rgba(42,49,39,0.06)]">
                 {coverImage?.previewUrl ? (
                   <img
                     src={coverImage.previewUrl}
                     alt="Cover photo preview"
-                    className={`h-[min(90vw,420px)] w-full bg-[#f4f1eb] sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px] ${
+                    className={`h-[min(90vw,420px)] w-full bg-cream sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px] ${
                       coverImage.fitMode === "contain"
                         ? "object-contain p-3"
                         : "object-cover"
@@ -541,19 +541,19 @@ export default function ShareWorkPage() {
                   <div className="h-[min(90vw,420px)] w-full bg-[linear-gradient(145deg,#d8c0ab,#efe6df)] sm:h-[320px] md:h-[300px] lg:h-[280px] xl:h-[240px]" />
                 )}
                 <div className="p-5">
-                  <p className="text-xs uppercase tracking-[0.15em] text-[#899083]">
+                  <p className="text-xs uppercase tracking-[0.15em] text-sage">
                     {form.category || "Collection category"}
                   </p>
                   <h3 className="text-xl font-medium tracking-[-0.03em]">
                     {form.dressTitle || "Your dress title"}
                   </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-[#777d73]">
+                  <p className="mt-2 line-clamp-2 text-sm text-muted-ink">
                     {form.description || "Add a short description about your dress and its feel."}
                   </p>
-                  <p className="mt-4 text-sm font-semibold text-[#2f3b31]">
+                  <p className="mt-4 text-sm font-semibold text-charcoal">
                     {form.price || "₹0"}
                   </p>
-                  <div className="mt-4 border-t border-black/5 pt-3 text-sm font-medium text-[#596356]">
+                  <div className="mt-4 border-t border-black/5 pt-3 text-sm font-medium text-muted-ink">
                     View dress details →
                   </div>
                 </div>

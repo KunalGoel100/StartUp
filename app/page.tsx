@@ -135,26 +135,26 @@ function HomeContent() {
   });
 
   return (
-    <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
+    <main className="min-h-screen bg-ivory text-charcoal">
       <SiteHeader />
 
       {/* HERO SECTION */}
       <section className="mx-auto max-w-7xl px-4 pb-8 pt-4 sm:px-5 sm:pb-20 sm:pt-16 lg:px-8">
         <div className="grid items-center gap-5 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
           <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#dfe3da] bg-white/70 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#697265] sm:mb-7 sm:px-4 sm:text-xs">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-warm bg-white/70 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-ink sm:mb-7 sm:px-4 sm:text-xs">
               <Sparkles size={14} />
               Made slowly, shared proudly
             </div>
 
             <h1 className="text-[2.25rem] font-medium leading-[1.02] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
               Beautiful clothes,
-              <span className="block font-serif italic text-[#788171]">
+              <span className="block font-serif italic text-sage">
                 made for the joy of it.
               </span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-[15px] leading-6 text-[#71766e] sm:mt-7 sm:text-lg sm:leading-8">
+            <p className="mt-4 max-w-xl text-[15px] leading-6 text-muted-ink sm:mt-7 sm:text-lg sm:leading-8">
               Discover thoughtful dresses created by independent hobbyists
               and explore every detail behind each piece.
             </p>
@@ -173,7 +173,7 @@ function HomeContent() {
         className="border-y border-black/5 bg-white/55 py-8 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
             Latest Dresses
           </p>
 
@@ -181,11 +181,11 @@ function HomeContent() {
             {selectedCategory || "Discover handmade creations"}
           </h2>
           {selectedCategory && (
-            <div className="-mt-4 mb-6 flex flex-wrap items-center gap-3 text-sm text-[#71786e]">
+            <div className="-mt-4 mb-6 flex flex-wrap items-center gap-3 text-sm text-muted-ink">
               <span>Showing dresses in {selectedCategory}</span>
               <Link
                 href="/#discover"
-                className="font-medium text-[#596356] underline decoration-[#c4cbbf] underline-offset-4 transition hover:text-[#2f3b31]"
+                className="font-medium text-muted-ink underline decoration-sage underline-offset-4 transition hover:text-terracotta"
               >
                 View all dresses
               </Link>
@@ -193,7 +193,7 @@ function HomeContent() {
           )}
 
           {loadError ? (
-            <p role="alert" className="py-10 text-center text-[#9a534d]">
+            <p role="alert" className="py-10 text-center text-terracotta-dark">
               {loadError}
             </p>
           ) : loading ? (
@@ -205,7 +205,7 @@ function HomeContent() {
               No dresses available yet.
             </div>
           ) : filteredDresses.length === 0 ? (
-            <p className="py-10 text-center text-[#71766e]">
+            <p className="py-10 text-center text-muted-ink">
               {selectedCategory
                 ? `No dresses found in ${selectedCategory}.`
                 : `No dresses found for “${searchQuery.trim()}”.`}
@@ -226,7 +226,7 @@ function HomeContent() {
       {creators.length > 0 && (
         <section id="makers" className="py-8 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
               The makers
             </p>
 
@@ -235,7 +235,7 @@ function HomeContent() {
                 Meet our creators
               </h2>
 
-              <p className="max-w-xl text-sm leading-6 text-[#666d65] sm:text-base sm:leading-7">
+              <p className="max-w-xl text-sm leading-6 text-muted-ink sm:text-base sm:leading-7">
                 Thoughtful design begins with small-batch experiments,
                 generous fabrics, and a deep respect for the way clothes
                 are worn every day.
@@ -256,7 +256,7 @@ function HomeContent() {
                         "https://placehold.co/600x600?text=Creator"
                       }
                       alt={creator.name || "Creator"}
-                      className="h-40 w-full rounded-[1.1rem] bg-[#f4f1eb] object-cover sm:h-64 sm:rounded-[1.4rem]"
+                      className="h-40 w-full rounded-[1.1rem] bg-cream object-cover sm:h-64 sm:rounded-[1.4rem]"
                     />
                   </div>
 
@@ -267,19 +267,19 @@ function HomeContent() {
                           {creator.name || "Atelier Folk Creator"}
                         </h3>
                         {creator.city && (
-                          <p className="mt-1 text-sm text-[#71786f]">
+                          <p className="mt-1 text-sm text-muted-ink">
                             {creator.city}
                           </p>
                         )}
                       </div>
 
-                      <span className="rounded-full border border-[#dfe3da] bg-[#f8f7f3] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#697265]">
+                      <span className="rounded-full border border-warm bg-ivory px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-ink">
                         Creator
                       </span>
                     </div>
 
                     {creator.bio && (
-                      <p className="mt-5 line-clamp-3 text-sm leading-6 text-[#586156]">
+                      <p className="mt-5 line-clamp-3 text-sm leading-6 text-muted-ink">
                         {creator.bio}
                       </p>
                     )}
@@ -291,20 +291,20 @@ function HomeContent() {
         </section>
       )}
 
-      <footer className="border-t border-black/5 px-5 py-8 text-sm text-[#7b8178]">
+      <footer className="border-t border-warm bg-cream px-5 py-8 text-sm text-muted-ink">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Atelier Folk</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <p>Independent fashion, thoughtfully shared.</p>
             <Link
               href="/sitemap"
-              className="font-medium text-[#596356] underline decoration-[#c4cbbf] underline-offset-4 transition hover:text-[#2f3b31]"
+              className="font-medium text-muted-ink underline decoration-sage underline-offset-4 transition hover:text-terracotta"
             >
               Sitemap
             </Link>
             <Link
               href="/sitemap.xml"
-              className="font-medium text-[#596356] underline decoration-[#c4cbbf] underline-offset-4 transition hover:text-[#2f3b31]"
+              className="font-medium text-muted-ink underline decoration-sage underline-offset-4 transition hover:text-terracotta"
             >
               XML
             </Link>
@@ -319,7 +319,7 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#f8f7f3] text-[#252823]">
+        <main className="min-h-screen bg-ivory text-charcoal">
           <SiteHeader />
           <div className="p-10 text-center">Loading dresses...</div>
         </main>

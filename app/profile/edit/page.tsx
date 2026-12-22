@@ -117,7 +117,7 @@ export default function EditProfilePage() {
     <>
       <SiteHeader />
 
-      <main className="min-h-screen bg-[#f8f7f3]">
+      <main className="min-h-screen bg-ivory">
         <div className="mx-auto max-w-4xl px-4 py-7 sm:px-5 sm:py-12">
 
           <div className="rounded-[1.5rem] bg-white p-5 shadow-[0_20px_60px_rgba(42,49,39,0.06)] sm:rounded-[2rem] sm:p-8">
@@ -126,7 +126,7 @@ export default function EditProfilePage() {
               Edit Profile
             </h1>
 
-            <p className="mt-2 text-[#6c736a]">
+            <p className="mt-2 text-muted-ink">
               Update your creator profile.
             </p>
 
@@ -159,7 +159,7 @@ export default function EditProfilePage() {
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </div>
 
@@ -171,7 +171,7 @@ export default function EditProfilePage() {
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </div>
 
@@ -183,7 +183,7 @@ export default function EditProfilePage() {
                 <input
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </div>
 
@@ -196,14 +196,14 @@ export default function EditProfilePage() {
                   rows={5}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  className="w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </div>
 
               <button
                 onClick={saveProfile}
                 disabled={saving}
-                className="w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white"
+                className="w-full rounded-full bg-terracotta px-5 py-3 text-sm font-medium text-white"
               >
                 {saving
                   ? "Saving..."

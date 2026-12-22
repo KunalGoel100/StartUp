@@ -368,11 +368,11 @@ export default function EditDressPage() {
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen bg-[#f8f7f3]">
+      <main className="min-h-screen bg-ivory">
         <div className="mx-auto max-w-4xl px-4 py-7 sm:px-5 sm:py-12">
           <div className="rounded-[1.5rem] bg-white p-5 shadow-[0_20px_60px_rgba(42,49,39,0.06)] sm:rounded-[2rem] sm:p-8">
             <h1 className="text-3xl font-semibold sm:text-4xl">Edit Dress</h1>
-            <p className="mt-2 text-[#6c736a]">
+            <p className="mt-2 text-muted-ink">
               Update your dress information and photos.
             </p>
 
@@ -383,7 +383,7 @@ export default function EditDressPage() {
                   type="text"
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </label>
 
@@ -393,7 +393,7 @@ export default function EditDressPage() {
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
                   required
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-warm px-4 py-3"
                 >
                   <option value="" disabled>
                     Select a category
@@ -409,7 +409,7 @@ export default function EditDressPage() {
                   ))}
                 </select>
                 {categoriesError && (
-                  <span role="alert" className="mt-1 block text-xs text-[#9a534d]">
+                  <span role="alert" className="mt-1 block text-xs text-terracotta-dark">
                     {categoriesError}
                   </span>
                 )}
@@ -421,7 +421,7 @@ export default function EditDressPage() {
                   type="number"
                   value={price}
                   onChange={(event) => setPrice(event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </label>
 
@@ -431,7 +431,7 @@ export default function EditDressPage() {
                   type="text"
                   value={material}
                   onChange={(event) => setMaterial(event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </label>
 
@@ -442,7 +442,7 @@ export default function EditDressPage() {
                   value={sizes}
                   onChange={(event) => setSizes(event.target.value)}
                   placeholder="XS,S,M,L,XL"
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </label>
 
@@ -452,7 +452,7 @@ export default function EditDressPage() {
                   type="text"
                   value={leadTime}
                   onChange={(event) => setLeadTime(event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </label>
 
@@ -462,7 +462,7 @@ export default function EditDressPage() {
                   rows={4}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </label>
 
@@ -472,7 +472,7 @@ export default function EditDressPage() {
                   rows={5}
                   value={story}
                   onChange={(event) => setStory(event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[#dfe3da] px-4 py-3"
+                  className="mt-2 w-full rounded-2xl border border-warm px-4 py-3"
                 />
               </label>
 
@@ -492,7 +492,7 @@ export default function EditDressPage() {
               {error && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-[#e6c9c4] bg-[#fbf1ef] px-4 py-3 text-sm text-[#9a534d]"
+                  className="rounded-xl border border-terracotta-soft bg-terracotta-soft px-4 py-3 text-sm text-terracotta-dark"
                 >
                   {error}
                 </p>
@@ -502,7 +502,7 @@ export default function EditDressPage() {
                 type="button"
                 onClick={() => void updateDress()}
                 disabled={saving}
-                className="w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#263129] disabled:cursor-wait disabled:opacity-60"
+                className="w-full rounded-full bg-terracotta px-5 py-3 text-sm font-medium text-white transition hover:bg-terracotta-dark disabled:cursor-wait disabled:opacity-60"
               >
                 {saving ? "Saving changes..." : "Save Dress"}
               </button>

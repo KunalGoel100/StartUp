@@ -278,11 +278,11 @@ export default function CartPage() {
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen bg-[#f8f7f3] px-4 py-8 text-[#252823] sm:px-5 sm:py-12">
+      <main className="min-h-screen bg-ivory px-4 py-8 text-charcoal sm:px-5 sm:py-12">
         <div className="mx-auto max-w-6xl">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#636b60] transition hover:text-[#2f3b31]"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-ink transition hover:text-terracotta"
           >
             <ArrowLeft size={17} />
             Continue shopping
@@ -290,7 +290,7 @@ export default function CartPage() {
 
           <div className="mt-7 flex flex-wrap items-end justify-between gap-3 sm:mt-10">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
                 Your selection
               </p>
               <h1 className="mt-2 text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
@@ -298,7 +298,7 @@ export default function CartPage() {
               </h1>
             </div>
             {!loading && items.length > 0 && (
-              <p className="text-sm text-[#71786e]">
+              <p className="text-sm text-muted-ink">
                 {quantity} {quantity === 1 ? "piece" : "pieces"}
               </p>
             )}
@@ -307,17 +307,17 @@ export default function CartPage() {
           <div className="mt-7 grid items-start gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
             <section aria-label="Cart items" className="space-y-4">
               {loading ? (
-                <div className="rounded-[1.5rem] bg-white p-8 text-center text-sm text-[#71786e] shadow-sm">
+                <div className="rounded-[1.5rem] bg-white p-8 text-center text-sm text-muted-ink shadow-sm">
                   Loading your bag...
                 </div>
               ) : error ? (
-                <div className="rounded-[1.5rem] border border-[#e6c9c4] bg-white p-6 text-sm text-[#9a534d] shadow-sm">
+                <div className="rounded-[1.5rem] border border-terracotta-soft bg-white p-6 text-sm text-terracotta-dark shadow-sm">
                   <p role="alert">{error}</p>
                   <div className="mt-4 flex flex-wrap gap-3">
                     <button
                       type="button"
                       onClick={() => void loadCart()}
-                      className="rounded-full bg-[#2f3b31] px-4 py-2 font-medium text-white transition hover:bg-[#3b493c]"
+                      className="rounded-full bg-terracotta px-4 py-2 font-medium text-white transition hover:bg-terracotta-dark"
                     >
                       Try again
                     </button>
@@ -326,7 +326,7 @@ export default function CartPage() {
                         type="button"
                         disabled={isUpdating}
                         onClick={() => void handleClearCart()}
-                        className="rounded-full border border-[#dfe3da] px-4 py-2 font-medium text-[#596356] transition hover:bg-[#f8f7f3] disabled:opacity-50"
+                        className="rounded-full border border-warm px-4 py-2 font-medium text-muted-ink transition hover:bg-ivory disabled:opacity-50"
                       >
                         Clear cart
                       </button>
@@ -335,38 +335,38 @@ export default function CartPage() {
                 </div>
               ) : isLoggedIn === false ? (
                 <div className="rounded-[1.5rem] border border-black/5 bg-white px-6 py-12 text-center shadow-sm sm:rounded-[2rem] sm:px-10">
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f4f1eb] text-[#65705f]">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-cream text-[#65705f]">
                     <ShoppingBag size={24} strokeWidth={1.6} />
                   </span>
-                  <h2 className="mt-5 text-xl font-medium text-[#2f312d]">
+                  <h2 className="mt-5 text-xl font-medium text-charcoal">
                     Sign in to view your bag
                   </h2>
-                  <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#71786e]">
+                  <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-ink">
                     Your cart is linked to your account, so you can access your
                     saved pieces when you sign in.
                   </p>
                   <Link
                     href="/login"
-                    className="mt-6 inline-flex rounded-full bg-[#2f3b31] px-6 py-3 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#3b493c] hover:shadow-lg hover:shadow-[#2f3b31]/20 active:scale-[0.98]"
+                    className="mt-6 inline-flex rounded-full bg-terracotta px-6 py-3 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-terracotta-dark hover:shadow-lg hover:shadow-terracotta/20 active:scale-[0.98]"
                   >
                     Sign in
                   </Link>
                 </div>
               ) : items.length === 0 ? (
                 <div className="rounded-[1.5rem] border border-black/5 bg-white px-6 py-12 text-center shadow-sm sm:rounded-[2rem] sm:px-10">
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f4f1eb] text-[#65705f]">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-cream text-[#65705f]">
                     <ShoppingBag size={24} strokeWidth={1.6} />
                   </span>
-                  <h2 className="mt-5 text-xl font-medium text-[#2f312d]">
+                  <h2 className="mt-5 text-xl font-medium text-charcoal">
                     Your bag is waiting
                   </h2>
-                  <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#71786e]">
+                  <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-ink">
                     Pieces you add will be saved to your account while you
                     continue exploring.
                   </p>
                   <Link
                     href="/#discover"
-                    className="mt-6 inline-flex rounded-full bg-[#2f3b31] px-6 py-3 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#3b493c] hover:shadow-lg hover:shadow-[#2f3b31]/20 active:scale-[0.98]"
+                    className="mt-6 inline-flex rounded-full bg-terracotta px-6 py-3 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-terracotta-dark hover:shadow-lg hover:shadow-terracotta/20 active:scale-[0.98]"
                   >
                     Explore dresses
                   </Link>
@@ -388,7 +388,7 @@ export default function CartPage() {
                           <div className="flex gap-4 sm:gap-5">
                             <Link
                               href={`/collections/${dress.id}`}
-                              className="h-28 w-24 shrink-0 overflow-hidden rounded-xl bg-[#f4f1eb] sm:h-36 sm:w-28 sm:rounded-2xl"
+                              className="h-28 w-24 shrink-0 overflow-hidden rounded-xl bg-cream sm:h-36 sm:w-28 sm:rounded-2xl"
                             >
                               <img
                                 src={
@@ -396,7 +396,7 @@ export default function CartPage() {
                                   "https://placehold.co/300x400?text=Dress"
                                 }
                                 alt={dress.title}
-                                className={`h-full w-full bg-[#f4f1eb] transition-transform duration-500 hover:scale-105 ${
+                                className={`h-full w-full bg-cream transition-transform duration-500 hover:scale-105 ${
                                   coverImage?.fit_mode === "contain"
                                     ? "object-contain p-1"
                                     : "object-cover"
@@ -407,37 +407,37 @@ export default function CartPage() {
                             <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="text-[10px] uppercase tracking-[0.16em] text-[#899083]">
+                                  <p className="text-[10px] uppercase tracking-[0.16em] text-sage">
                                     {dress.category || "Handmade"}
                                   </p>
                                   <Link
                                     href={`/collections/${dress.id}`}
-                                    className="mt-1 block break-words text-base font-medium text-[#2f3a2f] hover:underline sm:text-lg"
+                                    className="mt-1 block break-words text-base font-medium text-charcoal hover:underline sm:text-lg"
                                   >
                                     {dress.title}
                                   </Link>
-                                  <p className="mt-1 text-xs text-[#71786e]">
-                                    Size: <span className="font-medium text-[#465043]">{item.size}</span>
+                                  <p className="mt-1 text-xs text-muted-ink">
+                                    Size: <span className="font-medium text-muted-ink">{item.size}</span>
                                   </p>
                                 </div>
-                                <p className="shrink-0 text-sm font-semibold text-[#2f3a2f] sm:text-base">
+                                <p className="shrink-0 text-sm font-semibold text-charcoal sm:text-base">
                                   {formatPrice(Number(dress.price) * item.quantity)}
                                 </p>
                               </div>
 
                               <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div className="inline-flex items-center rounded-full border border-[#dfe3da] bg-[#f8f7f3]">
+                                <div className="inline-flex items-center rounded-full border border-warm bg-ivory">
                                   <button
                                     type="button"
                                     aria-label={`Decrease quantity of ${dress.title}`}
                                     disabled={item.quantity <= 1 || isUpdating || isPlacingOrder}
                                     onClick={() => void changeQuantity(item, -1)}
                                     aria-busy={isUpdating}
-                                    className="rounded-l-full p-2 text-[#596356] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="rounded-l-full p-2 text-muted-ink transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
                                   >
                                     <Minus size={14} />
                                   </button>
-                                  <span className="min-w-8 text-center text-xs font-medium text-[#465043]">
+                                  <span className="min-w-8 text-center text-xs font-medium text-muted-ink">
                                     {item.quantity}
                                   </span>
                                   <button
@@ -445,7 +445,7 @@ export default function CartPage() {
                                     aria-label={`Increase quantity of ${dress.title}`}
                                     disabled={isUpdating || isPlacingOrder}
                                     onClick={() => void changeQuantity(item, 1)}
-                                    className="rounded-r-full p-2 text-[#596356] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="rounded-r-full p-2 text-muted-ink transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
                                   >
                                     <Plus size={14} />
                                   </button>
@@ -454,7 +454,7 @@ export default function CartPage() {
                                   type="button"
                                   disabled={isUpdating || isPlacingOrder}
                                   onClick={() => void removeItem(item)}
-                                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-[#8b625c] transition hover:bg-[#fbf1ef] hover:text-[#9a534d] disabled:cursor-not-allowed disabled:opacity-50"
+                                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-[#8b625c] transition hover:bg-terracotta-soft hover:text-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   <Trash2 size={14} />
                                   Remove
@@ -465,10 +465,10 @@ export default function CartPage() {
                         ) : (
                           <div className="flex items-center justify-between gap-4">
                             <div>
-                              <p className="font-medium text-[#465043]">
+                              <p className="font-medium text-muted-ink">
                                 This dress is no longer available
                               </p>
-                              <p className="mt-1 text-sm text-[#71786e]">
+                              <p className="mt-1 text-sm text-muted-ink">
                                 Remove it from your bag to continue.
                               </p>
                             </div>
@@ -476,7 +476,7 @@ export default function CartPage() {
                               type="button"
                               disabled={isUpdating || isPlacingOrder}
                               onClick={() => void removeItem(item)}
-                              className="shrink-0 rounded-full border border-[#dfe3da] px-4 py-2 text-sm font-medium text-[#596356] transition hover:bg-[#f8f7f3] disabled:cursor-not-allowed disabled:opacity-50"
+                              className="shrink-0 rounded-full border border-warm px-4 py-2 text-sm font-medium text-muted-ink transition hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               Remove
                             </button>
@@ -491,24 +491,24 @@ export default function CartPage() {
 
             {!loading && items.length > 0 && (
               <aside className="rounded-[1.5rem] border border-black/5 bg-white p-5 shadow-[0_12px_35px_rgba(42,49,39,0.04)] sm:rounded-[2rem] sm:p-7 lg:sticky lg:top-28">
-                <h2 className="text-lg font-medium text-[#2f312d]">Order summary</h2>
-                <div className="mt-5 flex justify-between gap-4 border-b border-black/5 pb-4 text-sm text-[#71786e]">
+                <h2 className="text-lg font-medium text-charcoal">Order summary</h2>
+                <div className="mt-5 flex justify-between gap-4 border-b border-black/5 pb-4 text-sm text-muted-ink">
                   <span>Subtotal · {quantity} {quantity === 1 ? "piece" : "pieces"}</span>
-                  <span className="font-semibold text-[#2f312d]">{formatPrice(subtotal)}</span>
+                  <span className="font-semibold text-charcoal">{formatPrice(subtotal)}</span>
                 </div>
                 <p className="mt-4 text-xs leading-5 text-[#858b80]">
                   Shipping and taxes, if applicable, are not included.
                 </p>
 
-                <div className="mt-5 flex gap-3 rounded-2xl border border-[#dfe7dc] bg-[#f4f7f1] p-4">
+                <div className="mt-5 flex gap-3 rounded-2xl border border-warm bg-sage-soft p-4">
                   <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#596f55]" />
-                  <p className="text-xs leading-5 text-[#586156]">
+                  <p className="text-xs leading-5 text-muted-ink">
                     Your bag is saved to your account. No payment details
                     are requested or stored.
                   </p>
                 </div>
 
-                <div className="mt-4 rounded-2xl bg-[#f8f7f3] p-4 text-xs leading-5 text-[#71786e]">
+                <div className="mt-4 rounded-2xl bg-ivory p-4 text-xs leading-5 text-muted-ink">
                   Place an order request for the seller. Payment is not
                   collected through this page.
                 </div>
@@ -516,7 +516,7 @@ export default function CartPage() {
                 {orderError && (
                   <p
                     role="alert"
-                    className="mt-4 rounded-xl bg-[#fbf1ef] px-4 py-3 text-sm leading-5 text-[#9a534d]"
+                    className="mt-4 rounded-xl bg-terracotta-soft px-4 py-3 text-sm leading-5 text-terracotta-dark"
                   >
                     {orderError}
                   </p>
@@ -525,7 +525,7 @@ export default function CartPage() {
                 {orderSubmitted && (
                   <Link
                     href="/orders"
-                    className="mt-4 inline-flex text-sm font-semibold text-[#465043] underline underline-offset-2"
+                    className="mt-4 inline-flex text-sm font-semibold text-muted-ink underline underline-offset-2"
                   >
                     View My Orders
                   </Link>
@@ -535,7 +535,7 @@ export default function CartPage() {
                   type="button"
                   onClick={() => void placeOrder()}
                   disabled={isPlacingOrder || orderSubmitted || isUpdating || items.some((item) => !dressesById.has(item.dressId))}
-                  className="mt-5 w-full rounded-full bg-[#2f3b31] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#3b493c] disabled:cursor-not-allowed disabled:bg-[#a5aa9f]"
+                  className="mt-5 w-full rounded-full bg-terracotta px-5 py-3 text-sm font-medium text-white transition hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:bg-[#a5aa9f]"
                 >
                   {isPlacingOrder
                     ? "Placing order..."
@@ -548,7 +548,7 @@ export default function CartPage() {
           </div>
 
           <section aria-labelledby="recommended-heading" className="mt-14 sm:mt-20">
-            <div className="flex items-center gap-2 text-[#788171]">
+            <div className="flex items-center gap-2 text-sage">
               <Sparkles size={16} />
               <p className="text-xs font-semibold uppercase tracking-[0.18em]">
                 Picked for you
@@ -560,20 +560,20 @@ export default function CartPage() {
             >
               You might also like
             </h2>
-            <p className="mt-2 text-sm text-[#71786e]">
+            <p className="mt-2 text-sm text-muted-ink">
               Discover more handmade pieces from our creators.
             </p>
 
             {recommendationsError ? (
-              <p role="status" className="mt-6 text-sm text-[#9a534d]">
+              <p role="status" className="mt-6 text-sm text-terracotta-dark">
                 {recommendationsError}
               </p>
             ) : recommendationsLoading ? (
-              <p className="mt-6 text-sm text-[#71786e]">
+              <p className="mt-6 text-sm text-muted-ink">
                 Finding lovely pieces for you...
               </p>
             ) : recommendedDresses.length === 0 ? (
-              <p className="mt-6 text-sm text-[#71786e]">
+              <p className="mt-6 text-sm text-muted-ink">
                 No other dresses to recommend just yet.
               </p>
             ) : (

@@ -75,7 +75,7 @@ export default function MessageBubble({
     : `${!isFirstInGroup ? "rounded-tl-[4px]" : ""} ${!isLastInGroup ? "rounded-bl-[4px]" : ""}`;
 
   const menuItem =
-    "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:text-[#c7c7c7]";
+    "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-ivory disabled:cursor-not-allowed disabled:text-[#c7c7c7]";
 
   const actions = !isDeleted && !message.pending && (
     <div
@@ -89,21 +89,21 @@ export default function MessageBubble({
         onClick={() => setMenuOpen((open) => !open)}
         aria-label="More options"
         aria-expanded={menuOpen}
-        className="rounded-full p-1.5 text-[#737373] hover:text-black"
+        className="rounded-full p-1.5 text-muted-ink hover:text-charcoal"
       >
         <MoreHorizontal size={17} />
       </button>
-      <button type="button" onClick={onReply} aria-label="Reply" className="rounded-full p-1.5 text-[#737373] hover:text-black">
+      <button type="button" onClick={onReply} aria-label="Reply" className="rounded-full p-1.5 text-muted-ink hover:text-charcoal">
         <Reply size={17} />
       </button>
       {menuOpen && (
         <div
           role="menu"
-          className={`absolute bottom-full z-30 mb-1 w-48 overflow-hidden rounded-xl bg-white py-1 text-black shadow-[0_4px_24px_rgba(0,0,0,0.18)] ${
+          className={`absolute bottom-full z-30 mb-1 w-48 overflow-hidden rounded-xl bg-white py-1 text-charcoal shadow-[0_4px_24px_rgba(0,0,0,0.18)] ${
             isMine ? "right-0" : "left-0"
           }`}
         >
-          <p className="px-4 pb-1 pt-1.5 text-xs text-[#737373]">{formatTime(message.createdAt)}</p>
+          <p className="px-4 pb-1 pt-1.5 text-xs text-muted-ink">{formatTime(message.createdAt)}</p>
           {message.body && (
             <button
               type="button"
@@ -139,7 +139,7 @@ export default function MessageBubble({
                   setMenuOpen(false);
                   onDelete();
                 }}
-                className={`${menuItem} text-[#ed4956]`}
+                className={`${menuItem} text-terracotta`}
               >
                 Unsend <Trash2 size={16} />
               </button>
@@ -168,18 +168,18 @@ export default function MessageBubble({
             onClick={onJumpToQuoted}
             className={`mb-0.5 max-w-full text-left ${isMine ? "items-end" : ""}`}
           >
-            <span className="mb-1 block px-1 text-[11px] text-[#737373]">
+            <span className="mb-1 block px-1 text-[11px] text-muted-ink">
               {isMine ? "You replied" : `${other.name.split(" ")[0]} replied`}
               {quoted.authorName ? ` to ${quoted.authorName === "You" ? (isMine ? "yourself" : "you") : quoted.authorName.split(" ")[0]}` : ""}
             </span>
-            <span className="line-clamp-2 block rounded-[18px] bg-[#f5f5f5] px-3 py-2 text-[13px] text-[#737373]">
+            <span className="line-clamp-2 block rounded-[18px] bg-cream px-3 py-2 text-[13px] text-muted-ink">
               {quoted.text}
             </span>
           </button>
         )}
 
         {isDeleted ? (
-          <p className={`${r} border border-[#dbdbdb] px-3.5 py-2 text-[14px] italic text-[#737373]`}>
+          <p className={`${r} border border-[#dbdbdb] px-3.5 py-2 text-[14px] italic text-muted-ink`}>
             {isMine ? "You unsent a message" : "Message unsent"}
           </p>
         ) : (
@@ -192,7 +192,7 @@ export default function MessageBubble({
                     type="button"
                     onClick={() => onOpenImage(image)}
                     aria-label="Open photo"
-                    className="block overflow-hidden bg-[#efefef]"
+                    className="block overflow-hidden bg-cream"
                   >
                     {image.url ? (
                       <img
@@ -212,7 +212,7 @@ export default function MessageBubble({
             {message.body && (
               <p
                 className={`${r} ${corners} whitespace-pre-wrap break-words px-3.5 py-2 text-[15px] leading-[1.35] ${
-                  isMine ? "bg-[#3797f0] text-white" : "bg-[#efefef] text-black"
+                  isMine ? "bg-terracotta text-white" : "bg-cream text-charcoal"
                 } ${message.pending === "sending" ? "opacity-70" : ""} ${
                   isBeingEdited ? "ring-2 ring-[#ffbf47] ring-offset-2" : ""
                 }`}
@@ -224,7 +224,7 @@ export default function MessageBubble({
         )}
 
         {(message.editedAt && !isDeleted) || copied || message.kind === "greeting" ? (
-          <p className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-[#737373]">
+          <p className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-muted-ink">
             {message.kind === "greeting" && <span>Automatic greeting</span>}
             {message.editedAt && !isDeleted && <span>Edited</span>}
             {copied && <span>Copied</span>}

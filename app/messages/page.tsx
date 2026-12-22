@@ -339,11 +339,11 @@ export default function MessagesPage() {
       <SiteHeader />
       <main
         style={{ "--header-h": `${headerHeight}px` } as React.CSSProperties}
-        className="bg-[#fafafa] px-0 pb-0 pt-0 text-black sm:px-4 sm:pb-4 sm:pt-0 lg:px-8"
+        className="bg-ivory px-0 pb-0 pt-0 text-charcoal sm:px-4 sm:pb-4 sm:pt-0 lg:px-8"
       >
         <div className="mx-auto grid h-[calc(100dvh-var(--header-h))] max-w-6xl overflow-hidden border-[#dbdbdb] bg-white sm:h-[calc(100dvh-var(--header-h)-1.75rem)] sm:rounded-xl sm:border md:grid-cols-[minmax(300px,380px)_1fr]">
           {status === "loading" && (
-            <div className="col-span-full flex items-center justify-center text-sm text-[#737373]">Loading messages…</div>
+            <div className="col-span-full flex items-center justify-center text-sm text-muted-ink">Loading messages…</div>
           )}
 
           {status === "signed-out" && (
@@ -433,12 +433,12 @@ function CenteredMessage({
           <MessageCircle size={46} strokeWidth={1.4} />
         </span>
       )}
-      <p className="text-xl font-normal text-black">{title}</p>
-      <p className="max-w-xs text-sm text-[#737373]">{text}</p>
+      <p className="text-xl font-normal text-charcoal">{title}</p>
+      <p className="max-w-xs text-sm text-muted-ink">{text}</p>
       {action && (
         <Link
           href={action.href}
-          className="mt-3 rounded-lg bg-[#0095f6] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1877f2]"
+          className="mt-3 rounded-lg bg-terracotta px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-terracotta-dark"
         >
           {action.label}
         </Link>

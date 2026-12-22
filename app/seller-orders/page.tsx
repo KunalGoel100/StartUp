@@ -119,11 +119,11 @@ export default function SellerOrdersPage() {
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen bg-[#f8f7f3] px-4 py-8 text-[#252823] sm:px-5 sm:py-12">
+      <main className="min-h-screen bg-ivory px-4 py-8 text-charcoal sm:px-5 sm:py-12">
         <div className="mx-auto max-w-4xl">
           <Link
             href="/profile"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#636b60] transition hover:text-[#2f3b31]"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-ink transition hover:text-terracotta"
           >
             <ArrowLeft size={17} />
             Back to profile
@@ -131,13 +131,13 @@ export default function SellerOrdersPage() {
 
           <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
                 Creator dashboard
               </p>
               <h1 className="mt-2 text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
                 Orders for my dresses
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-[#71786e]">
+              <p className="mt-3 max-w-xl text-sm leading-6 text-muted-ink">
                 New order requests for your listed dresses will appear here with
                 the buyer, size, and quantity.
               </p>
@@ -146,7 +146,7 @@ export default function SellerOrdersPage() {
               type="button"
               onClick={() => void loadOrders()}
               disabled={loading}
-              className="rounded-full border border-[#dfe3da] bg-white px-4 py-2 text-sm font-medium text-[#465043] transition hover:bg-[#f4f7f1] disabled:cursor-wait disabled:opacity-60"
+              className="rounded-full border border-warm bg-white px-4 py-2 text-sm font-medium text-muted-ink transition hover:bg-sage-soft disabled:cursor-wait disabled:opacity-60"
             >
               {loading ? "Refreshing..." : "Refresh orders"}
             </button>
@@ -156,37 +156,37 @@ export default function SellerOrdersPage() {
             {declineError && (
               <p
                 role="alert"
-                className="rounded-xl border border-[#e6c9c4] bg-white px-4 py-3 text-sm text-[#9a534d]"
+                className="rounded-xl border border-terracotta-soft bg-white px-4 py-3 text-sm text-terracotta-dark"
               >
                 {declineError}
               </p>
             )}
             {loading ? (
-              <div className="rounded-[1.5rem] bg-white p-8 text-center text-sm text-[#71786e] shadow-sm">
+              <div className="rounded-[1.5rem] bg-white p-8 text-center text-sm text-muted-ink shadow-sm">
                 Loading seller orders...
               </div>
             ) : error ? (
-              <div className="rounded-[1.5rem] border border-[#e6c9c4] bg-white p-6 text-sm text-[#9a534d] shadow-sm">
+              <div className="rounded-[1.5rem] border border-terracotta-soft bg-white p-6 text-sm text-terracotta-dark shadow-sm">
                 <p role="alert">{error}</p>
                 <button
                   type="button"
                   onClick={() => void loadOrders()}
-                  className="mt-4 rounded-full bg-[#2f3b31] px-4 py-2 font-medium text-white transition hover:bg-[#3b493c]"
+                  className="mt-4 rounded-full bg-terracotta px-4 py-2 font-medium text-white transition hover:bg-terracotta-dark"
                 >
                   Try again
                 </button>
               </div>
             ) : isLoggedIn === false ? (
               <div className="rounded-[1.5rem] border border-black/5 bg-white px-6 py-12 text-center shadow-sm sm:rounded-[2rem] sm:px-10">
-                <h2 className="text-xl font-medium text-[#2f312d]">
+                <h2 className="text-xl font-medium text-charcoal">
                   Sign in to view seller orders
                 </h2>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#71786e]">
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-ink">
                   Sign in with the account you use to list your dresses.
                 </p>
                 <Link
                   href="/login"
-                  className="mt-6 inline-flex rounded-full bg-[#2f3b31] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#3b493c]"
+                  className="mt-6 inline-flex rounded-full bg-terracotta px-6 py-3 text-sm font-medium text-white transition hover:bg-terracotta-dark"
                 >
                   Sign in
                 </Link>
@@ -194,10 +194,10 @@ export default function SellerOrdersPage() {
             ) : orders.length === 0 ? (
               <div className="rounded-[1.5rem] border border-black/5 bg-white px-6 py-12 text-center shadow-sm sm:rounded-[2rem] sm:px-10">
                 <PackageCheck size={25} className="mx-auto text-[#65705f]" />
-                <h2 className="mt-5 text-xl font-medium text-[#2f312d]">
+                <h2 className="mt-5 text-xl font-medium text-charcoal">
                   No orders yet
                 </h2>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#71786e]">
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-ink">
                   When someone places an order for one of your dresses, it will
                   show up here.
                 </p>
@@ -213,41 +213,41 @@ export default function SellerOrdersPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#899083]">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-sage">
                           Order request
                         </p>
-                        <h2 className="mt-1 text-lg font-medium text-[#2f3a2f]">
+                        <h2 className="mt-1 text-lg font-medium text-charcoal">
                           {dress?.title || "Dress no longer available"}
                         </h2>
                       </div>
                       <span
                         className={`rounded-full px-3 py-1.5 text-xs font-medium ${
                           order.status === "cancelled"
-                            ? "bg-[#fbf1ef] text-[#9a534d]"
-                            : "bg-[#f4f7f1] text-[#596f55]"
+                            ? "bg-terracotta-soft text-terracotta-dark"
+                            : "bg-sage-soft text-[#596f55]"
                         }`}
                       >
                         {order.status === "cancelled" ? "Declined" : "Pending"}
                       </span>
                     </div>
-                    <div className="mt-4 grid gap-2 border-t border-black/5 pt-4 text-sm text-[#71786e] sm:grid-cols-2">
+                    <div className="mt-4 grid gap-2 border-t border-black/5 pt-4 text-sm text-muted-ink sm:grid-cols-2">
                       <p>
                         Buyer:{" "}
-                        <span className="font-medium text-[#465043]">
+                        <span className="font-medium text-muted-ink">
                           {buyer?.name || "Atelier Folk member"}
                         </span>
                       </p>
                       <p>
                         Size:{" "}
-                        <span className="font-medium text-[#465043]">{order.size}</span>
+                        <span className="font-medium text-muted-ink">{order.size}</span>
                       </p>
                       <p>
                         Quantity:{" "}
-                        <span className="font-medium text-[#465043]">{order.quantity}</span>
+                        <span className="font-medium text-muted-ink">{order.quantity}</span>
                       </p>
                       <p>
                         Received:{" "}
-                        <span className="font-medium text-[#465043]">
+                        <span className="font-medium text-muted-ink">
                           {formatDate(order.created_at)}
                         </span>
                       </p>
@@ -258,7 +258,7 @@ export default function SellerOrdersPage() {
                           type="button"
                           disabled={decliningOrderId !== null}
                           onClick={() => void declineOrder(order)}
-                          className="rounded-full border border-[#e6c9c4] px-4 py-2 text-sm font-medium text-[#9a534d] transition hover:bg-[#fbf1ef] disabled:cursor-wait disabled:opacity-60"
+                          className="rounded-full border border-terracotta-soft px-4 py-2 text-sm font-medium text-terracotta-dark transition hover:bg-terracotta-soft disabled:cursor-wait disabled:opacity-60"
                         >
                           {decliningOrderId === order.id
                             ? "Declining..."

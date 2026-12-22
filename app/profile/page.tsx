@@ -319,7 +319,7 @@ export default function ProfilePage() {
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen bg-[#f8f7f3]">
+      <main className="min-h-screen bg-ivory">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-5 sm:py-12">
           <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#e3e5dc] bg-[#e9ece5] shadow-[0_24px_70px_rgba(42,49,39,0.08)]">
             <div className="pointer-events-none absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full bg-white/60 blur-3xl" />
@@ -328,48 +328,48 @@ export default function ProfilePage() {
             <div className="grid gap-6 p-5 sm:gap-8 sm:p-9 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center lg:gap-12 lg:p-12">
               <div className="order-2 min-w-0 lg:order-1">
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#788171]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage">
                     Atelier Folk <span className="px-1 text-[#b2aa9e]">/</span> Creator
                   </p>
                   {isOwner && (
                     <div className="flex flex-wrap gap-2">
                       <Link
                         href="/orders"
-                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-charcoal backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
                       >
                         My Orders
                       </Link>
                       {dressCount > 0 && (
                         <Link
                           href="/seller-orders"
-                          className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                          className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-charcoal backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
                         >
                           Seller Orders
                         </Link>
                       )}
                       <Link
                         href="/profile/edit"
-                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-charcoal backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
                       >
                         Edit profile
                       </Link>
                       <Link
                         href="/seller-verification"
-                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                        className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-charcoal backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
                       >
                         Seller verification
                       </Link>
                       {isAdmin && (
                         <Link
                           href="/admin/approvals"
-                          className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-[#354034] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
+                          className="inline-flex items-center justify-center rounded-full border border-[#727c6e]/20 bg-white/70 px-4 py-2 text-sm font-medium text-charcoal backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#354034]/10 active:scale-[0.98]"
                         >
                           Admin approvals
                         </Link>
                       )}
                       <button
                         onClick={logout}
-                        className="inline-flex items-center justify-center rounded-full border border-[#a76159]/20 bg-white/50 px-4 py-2 text-sm font-medium text-[#9a534d] backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#9a534d]/10 active:scale-[0.98]"
+                        className="inline-flex items-center justify-center rounded-full border border-[#a76159]/20 bg-white/50 px-4 py-2 text-sm font-medium text-terracotta-dark backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-[#9a534d]/10 active:scale-[0.98]"
                       >
                         Log out
                       </button>
@@ -377,7 +377,7 @@ export default function ProfilePage() {
                   )}
                 </div>
 
-                <h1 className="mt-6 break-words font-serif text-4xl font-medium leading-[1.05] tracking-[-0.045em] text-[#2f312d] sm:mt-7 sm:text-6xl">
+                <h1 className="mt-6 break-words font-serif text-4xl font-medium leading-[1.05] tracking-[-0.045em] text-charcoal sm:mt-7 sm:text-6xl">
                   {profile?.name || "Unnamed Creator"}
                 </h1>
 
@@ -401,10 +401,10 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="mt-9 max-w-2xl border-t border-[#788171]/20 pt-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#788171]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sage">
                     {isOwner ? "My story" : "A little about"}
                   </p>
-                  <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#596356]">
+                  <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-muted-ink">
                     {profile?.bio ||
                       "Tell buyers about yourself, your inspiration, and the story behind your creations."}
                   </p>
@@ -416,9 +416,9 @@ export default function ProfilePage() {
                 <img
                   src={profile?.profile_image || "https://placehold.co/600x800?text=Creator"}
                   alt={profile?.name || "Creator profile"}
-                  className="relative h-56 w-full rounded-[1.65rem] border border-white/80 bg-[#f4f1eb] object-cover shadow-[0_18px_45px_rgba(47,49,45,0.16)] sm:h-80 lg:h-[25rem]"
+                  className="relative h-56 w-full rounded-[1.65rem] border border-white/80 bg-cream object-cover shadow-[0_18px_45px_rgba(47,49,45,0.16)] sm:h-80 lg:h-[25rem]"
                 />
-                <span className="absolute bottom-4 left-4 rounded-full border border-white/70 bg-white/75 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#596356] shadow-sm backdrop-blur">
+                <span className="absolute bottom-4 left-4 rounded-full border border-white/70 bg-white/75 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-ink shadow-sm backdrop-blur">
                   Made with intention
                 </span>
               </div>
@@ -434,10 +434,10 @@ export default function ProfilePage() {
               <div className="h-px flex-1 bg-[#ddd7cf]" />
             </div>
 
-            <h2 className="mt-7 text-3xl font-semibold text-[#2f312d] sm:mt-8 sm:text-4xl">
+            <h2 className="mt-7 text-3xl font-semibold text-charcoal sm:mt-8 sm:text-4xl">
               {isOwner ? "My Dresses" : "Dresses"}
             </h2>
-            <p className="mt-2 text-[#6c736a]">
+            <p className="mt-2 text-muted-ink">
               {dressCount} handcrafted pieces shared on Atelier Folk
             </p>
 
@@ -456,7 +456,7 @@ export default function ProfilePage() {
                         <>
                           <Link
                             href={`/edit-dress/${dress.id}`}
-                            className="inline-flex items-center justify-center rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white
+                            className="inline-flex items-center justify-center rounded-full bg-terracotta px-5 py-2.5 text-sm font-medium text-white
                               transition-all duration-300 ease-out
                               hover:-translate-y-0.5 hover:scale-[1.02]
                               hover:shadow-lg hover:shadow-black/20
@@ -495,27 +495,27 @@ export default function ProfilePage() {
 
               <div className="mt-6 grid gap-5 sm:mt-8 sm:gap-8 lg:grid-cols-[0.9fr_1.1fr]">
                 <div className="rounded-[1.5rem] bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-9">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#879080]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
                     Reviews
                   </p>
-                  <h2 className="mt-2 text-3xl font-semibold text-[#2f312d]">
+                  <h2 className="mt-2 text-3xl font-semibold text-charcoal">
                     Notes for {profile?.name || "this creator"}
                   </h2>
-                  <p className="mt-3 leading-7 text-[#6c736a]">
+                  <p className="mt-3 leading-7 text-muted-ink">
                     Share your experience with this creator and their work.
                   </p>
                   {reviewError && (
-                    <p role="alert" className="mt-4 text-sm text-[#9a534d]">
+                    <p role="alert" className="mt-4 text-sm text-terracotta-dark">
                       {reviewError}
                     </p>
                   )}
 
                   {isOwner ? (
-                    <p className="mt-6 rounded-2xl bg-[#f8f7f3] p-4 text-sm leading-6 text-[#6c736a]">
+                    <p className="mt-6 rounded-2xl bg-ivory p-4 text-sm leading-6 text-muted-ink">
                       Reviews from the community will appear here.
                     </p>
                   ) : reviewerId ? ownReview && !editingReview ? (
-                    <p className="mt-6 rounded-2xl bg-[#f8f7f3] p-4 text-sm leading-6 text-[#6c736a]">
+                    <p className="mt-6 rounded-2xl bg-ivory p-4 text-sm leading-6 text-muted-ink">
                       You’ve already shared a review. You can update or remove
                       it using the controls on your review.
                     </p>
@@ -524,7 +524,7 @@ export default function ProfilePage() {
                       onSubmit={editingReview ? updateReview : submitReview}
                       className="mt-6"
                     >
-                      <label className="block text-sm font-medium text-[#3d453c]">
+                      <label className="block text-sm font-medium text-charcoal">
                         Your rating
                       </label>
                       <div className="mt-2 flex gap-1" role="group" aria-label="Choose a rating">
@@ -551,7 +551,7 @@ export default function ProfilePage() {
 
                       <label
                         htmlFor="creator-review"
-                        className="mt-5 block text-sm font-medium text-[#3d453c]"
+                        className="mt-5 block text-sm font-medium text-charcoal"
                       >
                         Your review
                       </label>
@@ -563,14 +563,14 @@ export default function ProfilePage() {
                         value={reviewText}
                         onChange={(event) => setReviewText(event.target.value)}
                         placeholder="What did you enjoy about this creator?"
-                        className="mt-2 w-full resize-y rounded-2xl border border-[#dfe3da] bg-[#f8f7f3] px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#788171] focus:ring-4 focus:ring-[#788171]/10"
+                        className="mt-2 w-full resize-y rounded-2xl border border-warm bg-ivory px-4 py-3 text-sm leading-6 outline-none transition focus:border-terracotta focus:ring-4 focus:ring-terracotta/15"
                       />
 
                       <div className="mt-4 flex flex-wrap gap-3">
                         <button
                           type="submit"
                           disabled={reviewSubmitting}
-                          className="rounded-full bg-[#2f3b31] px-6 py-3 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="rounded-full bg-terracotta px-6 py-3 text-sm font-medium text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {reviewSubmitting
                             ? editingReview
@@ -585,7 +585,7 @@ export default function ProfilePage() {
                             type="button"
                             onClick={cancelEditingReview}
                             disabled={reviewSubmitting}
-                            className="rounded-full border border-[#dfe3da] px-6 py-3 text-sm font-medium text-[#596356] transition hover:bg-[#f8f7f3] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-full border border-warm px-6 py-3 text-sm font-medium text-muted-ink transition hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             Cancel
                           </button>
@@ -593,10 +593,10 @@ export default function ProfilePage() {
                       </div>
                     </form>
                   ) : (
-                    <p className="mt-6 rounded-2xl bg-[#f8f7f3] p-4 text-sm leading-6 text-[#6c736a]">
+                    <p className="mt-6 rounded-2xl bg-ivory p-4 text-sm leading-6 text-muted-ink">
                       <Link
                         href="/login"
-                        className="font-medium text-[#2f3b31] underline decoration-[#c4cbbf] underline-offset-4"
+                        className="font-medium text-charcoal underline decoration-sage underline-offset-4"
                       >
                         Sign in
                       </Link>{" "}
@@ -607,7 +607,7 @@ export default function ProfilePage() {
 
                 <div className="space-y-4">
                   {reviews.length === 0 ? (
-                    <div className="rounded-[1.5rem] border border-dashed border-[#d8d2c8] bg-white/60 p-7 text-center text-[#6c736a] sm:rounded-[2rem] sm:p-10">
+                    <div className="rounded-[1.5rem] border border-dashed border-[#d8d2c8] bg-white/60 p-7 text-center text-muted-ink sm:rounded-[2rem] sm:p-10">
                       No reviews yet. Be the first to share a kind note.
                     </div>
                   ) : (
@@ -618,7 +618,7 @@ export default function ProfilePage() {
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div>
-                            <h3 className="font-medium text-[#2f312d]">
+                            <h3 className="font-medium text-charcoal">
                               {review.reviewer_name}
                             </h3>
                             <time
@@ -654,7 +654,7 @@ export default function ProfilePage() {
                               type="button"
                               onClick={() => startEditingReview(review)}
                               disabled={reviewSubmitting}
-                              className="rounded-full border border-[#dfe3da] px-4 py-2 text-sm font-medium text-[#596356] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#f8f7f3] disabled:cursor-not-allowed disabled:opacity-60"
+                              className="rounded-full border border-warm px-4 py-2 text-sm font-medium text-muted-ink transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               Edit review
                             </button>

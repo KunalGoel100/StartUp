@@ -51,21 +51,21 @@ export default function ConversationList({
     <div className="flex h-full min-h-0 flex-col bg-white">
       <div className="px-5 pb-2 pt-6">
         <p className="truncate text-xl font-bold tracking-tight text-[#000]">{myName}</p>
-        <label className="mt-4 flex items-center gap-2 rounded-lg bg-[#efefef] px-3 py-2">
-          <Search size={16} className="shrink-0 text-[#737373]" />
+        <label className="mt-4 flex items-center gap-2 rounded-lg bg-cream px-3 py-2">
+          <Search size={16} className="shrink-0 text-muted-ink" />
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search"
             aria-label="Search conversations"
-            className="min-w-0 flex-1 bg-transparent text-sm text-black outline-none placeholder:text-[#737373]"
+            className="min-w-0 flex-1 bg-transparent text-sm text-charcoal outline-none placeholder:text-muted-ink"
           />
         </label>
       </div>
 
       <div className="flex items-center justify-between px-5 pb-1 pt-3">
-        <h1 className="text-base font-bold text-black">Messages</h1>
+        <h1 className="text-base font-bold text-charcoal">Messages</h1>
       </div>
 
       {(hasCustomers && hasEnquiries) && (
@@ -80,7 +80,7 @@ export default function ConversationList({
                 aria-selected={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
                 className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                  filter === tab.id ? "bg-black text-white" : "bg-[#efefef] text-black hover:bg-[#dbdbdb]"
+                  filter === tab.id ? "bg-terracotta text-white" : "bg-cream text-charcoal hover:bg-sage-soft"
                 }`}
               >
                 {tab.label}
@@ -91,10 +91,10 @@ export default function ConversationList({
 
       <ul className="min-h-0 flex-1 overflow-y-auto pb-3" aria-label="Conversations">
         {visible.length === 0 && (
-          <li className="px-6 py-12 text-center text-sm text-[#737373]">
+          <li className="px-6 py-12 text-center text-sm text-muted-ink">
             {conversations.length === 0 ? (
               <>
-                <span className="block text-base font-semibold text-black">No messages yet</span>
+                <span className="block text-base font-semibold text-charcoal">No messages yet</span>
                 <span className="mt-1 block">Open a dress and tap “Chat with Seller” to start a conversation.</span>
               </>
             ) : (
@@ -116,20 +116,20 @@ export default function ConversationList({
                 onClick={() => onSelect(conversation.id)}
                 aria-current={isActive ? "true" : undefined}
                 className={`flex w-full items-center gap-3 px-5 py-2 text-left transition ${
-                  isActive ? "bg-[#efefef]" : "hover:bg-[#fafafa]"
+                  isActive ? "bg-cream" : "hover:bg-ivory"
                 }`}
               >
                 <ChatAvatar user={conversation.otherUser} size="md" online={online} />
                 <span className="min-w-0 flex-1">
-                  <span className={`flex items-center gap-1.5 text-sm ${unread ? "font-bold" : "font-normal"} text-black`}>
+                  <span className={`flex items-center gap-1.5 text-sm ${unread ? "font-bold" : "font-normal"} text-charcoal`}>
                     <span className="truncate">{conversation.otherUser.name}</span>
                     {conversation.myRole === "seller" && (
-                      <span className="shrink-0 rounded bg-[#efefef] px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-[#737373]">
+                      <span className="shrink-0 rounded bg-cream px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-muted-ink">
                         Customer
                       </span>
                     )}
                   </span>
-                  <span className={`mt-0.5 flex items-center gap-1 text-[13px] ${unread ? "font-semibold text-black" : "text-[#737373]"}`}>
+                  <span className={`mt-0.5 flex items-center gap-1 text-[13px] ${unread ? "font-semibold text-charcoal" : "text-muted-ink"}`}>
                     {conversation.blockedByMe ? (
                       <span className="truncate italic">Blocked</span>
                     ) : typing ? (
@@ -146,7 +146,7 @@ export default function ConversationList({
                 {unread && (
                   <span
                     aria-label={`${conversation.unreadCount} unread`}
-                    className="h-2 w-2 shrink-0 rounded-full bg-[#0095f6]"
+                    className="h-2 w-2 shrink-0 rounded-full bg-terracotta"
                   />
                 )}
               </button>
